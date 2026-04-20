@@ -34,6 +34,9 @@ export class App {
   protected readonly draftDay = signal(this.formatSwissDay(this.today()));
   protected readonly draftTitle = signal('');
   protected readonly draftNotes = signal('');
+  protected readonly editingTodoId = signal<number | null>(null);
+  protected readonly composerTitle = computed(() => (this.editingTodoId() ? 'Edit todo' : 'Add todo'));
+  protected readonly submitLabel = computed(() => (this.editingTodoId() ? 'Save todo' : 'Add todo'));
   protected readonly days = signal<DaySummary[]>([]);
   protected readonly todos = signal<Todo[]>([]);
   protected readonly allTodos = signal<Todo[]>([]);
@@ -116,21 +119,39 @@ export class App {
     }
 
     this.busy.set(true);
-    this.http
-      .post<Todo>(`${this.apiBaseUrl}/todos`, {
-        day,
-        title,
-        notes: this.draftNotes()
-      })
-      .subscribe({
-        next: () => {
-          this.draftTitle.set('');
-          this.draftNotes.set('');
-          this.selectDay(day);
-        },
-        error: () => this.error.set('Unable to save todo.'),
-        complete: () => this.busy.set(false)
-      });
+    const editingTodoId = this.editingTodoId();
+    const request = editingTodoId
+      ? this.http.patch<Todo>(`${this.apiBaseUrl}/todos/${editingTodoId}`, {
+          title,
+          notes: this.draftNotes(),
+          day
+        })
+      : this.http.post<Todo>(`${this.apiBaseUrl}/todos`, {
+          day,
+          title,
+          notes: this.draftNotes()
+        });
+
+    request.subscribe({
+      next: () => {
+        this.clearComposer();
+        this.selectDay(day);
+      },
+      error: () => this.error.set(editingTodoId ? 'Unable to update todo.' : 'Unable to save todo.'),
+      complete: () => this.busy.set(false)
+    });
+  }
+
+  protected edit(todo: Todo): void {
+    this.editingTodoId.set(todo.id);
+    this.draftTitle.set(todo.title);
+    this.draftNotes.set(todo.notes);
+    this.draftDay.set(this.formatSwissDay(todo.day));
+    this.selectedDay.set(todo.day);
+  }
+
+  protected cancelEdit(): void {
+    this.clearComposer();
   }
 
   protected selectDay(day: string): void {
@@ -154,6 +175,10 @@ export class App {
 
   protected toggleCompletedVisibility(): void {
     this.hideCompleted.update((current) => !current);
+  }
+
+  protected showCompletedLabel(): string {
+    return this.hideCompleted() ? 'Show completed' : 'Hide completed';
   }
 
   protected today(): string {
@@ -193,6 +218,13 @@ export class App {
   private loadTheme(): 'dark' | 'light' {
     const savedTheme = localStorage.getItem('daily-todo-theme');
     return savedTheme === 'light' ? 'light' : 'dark';
+  }
+
+  private clearComposer(): void {
+    this.editingTodoId.set(null);
+    this.draftTitle.set('');
+    this.draftNotes.set('');
+    this.draftDay.set(this.formatSwissDay(this.today()));
   }
 
   private loadData(): void {

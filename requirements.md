@@ -24,3 +24,4 @@
 - Step 8: Make the day list act as a toggle filter for the task overview, so clicking the active day again clears the filter and shows all todos grouped by day.
 - Step 9: Keep a full in-memory todo cache so the unfiltered overview can display all stored tasks, including older days such as 19.04.2026.
 - Step 10: Tighten the overview spacing, use a single darker separator between day groups, and add a toggle to hide completed todos in the all-tasks view.
+- Step 11: Make the all-tasks hide toggle match the other toolbar buttons, allow editing todos through the composer, and keep the last item in a group borderless.

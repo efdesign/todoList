@@ -1,121 +1,135 @@
 <main class="shell">
-  <section class="hero">
-    <div>
-      <p class="eyebrow">{{ title() }} <span class="version">{{ version() }}</span></p>
-      <h1>One day, one list.</h1>
-      <p class="lede">Track tasks by day, sync to SQLite, and keep the app ready for local development.</p>
-    </div>
+    <section class="hero">
+        <div>
+            <p class="eyebrow">{{ title() }} <span class="version">{{ version() }}</span></p>
+            <h1>One day, one list.</h1>
+            <p class="lede">Track tasks by day, sync to SQLite, and keep the app ready for local development.</p>
+        </div>
 
-    <div class="hero-actions">
-      <button class="theme-toggle" type="button" (click)="toggleTheme()">
-        {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
-      </button>
-      <div class="status" [class.error]="!!error()">
-        <span>{{ error() || 'Ready' }}</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="grid">
-    <section class="panel composer">
-      <div class="panel-head">
-        <h2>Add todo</h2>
-        <span>{{ selectedDayLabel() }}</span>
-      </div>
-      <div class="composer-row">
-        <label>
-          Task
-          <input [ngModel]="draftTitle()" (ngModelChange)="draftTitle.set($event)" placeholder="Write the next action" />
-        </label>
-        <label>
-          Date
-          <input [ngModel]="draftDay()" (ngModelChange)="draftDayChange($event)" [placeholder]="swissDayPlaceholder()" inputmode="numeric" />
-        </label>
-      </div>
-      <label>
-        Notes
-        <textarea [ngModel]="draftNotes()" (ngModelChange)="draftNotes.set($event)" rows="4" placeholder="Optional detail"></textarea>
-      </label>
-      <button class="primary" [disabled]="busy()" (click)="addTodo()">Add todo</button>
+        <div class="hero-actions">
+            <button class="theme-toggle" type="button" (click)="toggleTheme()">
+                {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
+            </button>
+            <div class="status" [class.error]="!!error()">
+                <span>{{ error() || 'Ready' }}</span>
+            </div>
+        </div>
     </section>
 
-    <aside class="panel days">
-      <div class="panel-head">
-        <h2>Days</h2>
-      </div>
-      <button class="day" [class.active]="selectedDay() === today()" (click)="selectDay(today())">
-        <span>Today</span>
-        <small>{{ formatDay(today()) }}</small>
-      </button>
-      @for (day of days(); track day.day) {
-        <button class="day" [class.active]="selectedDay() === day.day" (click)="selectDay(day.day)">
-          <span>{{ formatDay(day.day) }}</span>
-          <small>{{ day.completed }}/{{ day.total }}</small>
-        </button>
-      }
-    </aside>
-
-    <section class="panel list">
-      <div class="panel-head">
-        <h2>{{ overviewTitle() }}</h2>
-        @if (selectedDay()) {
-          <span>{{ selectedTodos().length }} items</span>
-        } @else {
-          <button class="count-toggle" type="button" (click)="toggleCompletedVisibility()">
-            {{ visibleCount() }} items · {{ hideCompleted() ? 'Show completed' : 'Hide completed' }}
-          </button>
-        }
-      </div>
-
-      @if (selectedDay()) {
-        @if (selectedTodos().length === 0) {
-          <p class="empty">No todos for this day yet.</p>
-        } @else {
-          @for (todo of selectedTodos(); track todo.id) {
-            <article class="todo-card" [class.done]="todo.done">
-              <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
-              <div class="todo-main">
-                <div class="todo-title-row">
-                  <span class="todo-title">{{ todo.title }}</span>
-                  <span class="todo-date">{{ formatDay(todo.day) }}</span>
-                </div>
-                @if (todo.notes) {
-                  <div class="todo-meta">{{ todo.notes }}</div>
+    <section class="grid">
+        <section class="panel composer">
+            <div class="panel-head">
+                <h2>{{ composerTitle() }}</h2>
+                <span>{{ selectedDayLabel() }}</span>
+            </div>
+            <div class="composer-row">
+                <label>
+                    Task
+                    <input [ngModel]="draftTitle()" (ngModelChange)="draftTitle.set($event)"
+                        placeholder="Write the next action" />
+                </label>
+                <label>
+                    Date
+                    <input [ngModel]="draftDay()" (ngModelChange)="draftDayChange($event)"
+                        [placeholder]="swissDayPlaceholder()" inputmode="numeric" />
+                </label>
+            </div>
+            <label>
+                Notes
+                <textarea [ngModel]="draftNotes()" (ngModelChange)="draftNotes.set($event)" rows="4"
+                    placeholder="Optional detail"></textarea>
+            </label>
+            <div class="composer-actions">
+                <button class="primary" [disabled]="busy()" (click)="addTodo()">{{ submitLabel() }}</button>
+                @if (editingTodoId() !== null) {
+                    <button class="ghost cancel" type="button" (click)="cancelEdit()">Cancel edit</button>
                 }
-              </div>
-              <button class="ghost remove" (click)="remove(todo)">Remove</button>
-            </article>
-          }
-        }
-      } @else {
-        @if (groupedTodos().length === 0) {
-          <p class="empty">No todos yet.</p>
-        } @else {
-          @for (group of groupedTodos(); track group.day) {
-            <section class="group-block">
-              <div class="group-head">
-                <h3>{{ formatDay(group.day) }}</h3>
-                <span>{{ group.doneCount }}/{{ group.items.length }}</span>
-              </div>
-              @for (todo of group.items; track todo.id) {
-                <article class="todo-card" [class.done]="todo.done">
-                  <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
-                  <div class="todo-main">
+            </div>
+        </section>
+
+        <aside class="panel days">
+            <div class="panel-head">
+                <h2>Days</h2>
+            </div>
+            <button class="day" [class.active]="selectedDay() === today()" (click)="selectDay(today())">
+                <span>Today</span>
+                <small>{{ formatDay(today()) }}</small>
+            </button>
+            @for (day of days(); track day.day) {
+            <button class="day" [class.active]="selectedDay() === day.day" (click)="selectDay(day.day)">
+                <span>{{ formatDay(day.day) }}</span>
+                <small>{{ day.completed }}/{{ day.total }}</small>
+            </button>
+            }
+        </aside>
+
+        <section class="panel list">
+            <div class="panel-head">
+                <h2>{{ overviewTitle() }}</h2>
+                @if (selectedDay()) {
+                <span>{{ selectedTodos().length }} items</span>
+                } @else {
+                    <button class="theme-toggle count-toggle" type="button" (click)="toggleCompletedVisibility()">
+                        {{ visibleCount() }} items · {{ showCompletedLabel() }}
+                </button>
+                }
+            </div>
+
+            @if (selectedDay()) {
+            @if (selectedTodos().length === 0) {
+            <p class="empty">No todos for this day yet.</p>
+            } @else {
+            @for (todo of selectedTodos(); track todo.id) {
+            <article class="todo-card" [class.done]="todo.done">
+                <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
+                <div class="todo-main">
                     <div class="todo-title-row">
-                      <span class="todo-title">{{ todo.title }}</span>
-                      <span class="todo-date">{{ formatDay(todo.day) }}</span>
+                        <span class="todo-title">{{ todo.title }}</span>
+                        <span class="todo-date">{{ formatDay(todo.day) }}</span>
                     </div>
                     @if (todo.notes) {
-                      <div class="todo-meta">{{ todo.notes }}</div>
+                    <div class="todo-meta">{{ todo.notes }}</div>
                     }
-                  </div>
-                  <button class="ghost remove" (click)="remove(todo)">Remove</button>
+                </div>
+                            <div class="todo-actions">
+                                <button class="ghost remove" (click)="remove(todo)">Remove</button>
+                                <button class="ghost edit" (click)="edit(todo)">Edit</button>
+                            </div>
+            </article>
+            }
+            }
+            } @else {
+            @if (groupedTodos().length === 0) {
+            <p class="empty">No todos yet.</p>
+            } @else {
+            @for (group of groupedTodos(); track group.day) {
+            <section class="group-block">
+                <div class="group-head">
+                    <h3>{{ formatDay(group.day) }}</h3>
+                    <span>{{ group.doneCount }}/{{ group.items.length }}</span>
+                </div>
+                @for (todo of group.items; track todo.id) {
+                <article class="todo-card" [class.done]="todo.done">
+                    <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
+                    <div class="todo-main">
+                        <div class="todo-title-row">
+                            <span class="todo-title">{{ todo.title }}</span>
+                            <span class="todo-date">{{ formatDay(todo.day) }}</span>
+                        </div>
+                        @if (todo.notes) {
+                        <div class="todo-meta">{{ todo.notes }}</div>
+                        }
+                    </div>
+                                    <div class="todo-actions">
+                                        <button class="ghost remove" (click)="remove(todo)">Remove</button>
+                                        <button class="ghost edit" (click)="edit(todo)">Edit</button>
+                                    </div>
                 </article>
-              }
+                }
             </section>
-          }
-        }
-      }
+            }
+            }
+            }
+        </section>
     </section>
-  </section>
 </main>

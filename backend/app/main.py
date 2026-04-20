@@ -23,6 +23,7 @@ class TodoCreate(BaseModel):
 
 
 class TodoUpdate(BaseModel):
+    day: date | None = None
     title: str | None = Field(default=None, min_length=1, max_length=200)
     notes: str | None = Field(default=None, max_length=1000)
     done: bool | None = None
@@ -134,6 +135,9 @@ def update_todo(todo_id: int, payload: TodoUpdate) -> dict[str, Any]:
     if payload.title is not None:
         updates.append("title = ?")
         values.append(payload.title.strip())
+    if payload.day is not None:
+        updates.append("day = ?")
+        values.append(payload.day.isoformat())
     if payload.notes is not None:
         updates.append("notes = ?")
         values.append(payload.notes.strip())
