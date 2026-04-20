@@ -31,6 +31,7 @@ export class App {
   protected readonly selectedDay = signal(this.today());
   protected readonly title = signal('Daily todo');
   protected readonly version = signal('v0.1.3');
+  protected readonly draftDay = signal(this.formatSwissDay(this.today()));
   protected readonly draftTitle = signal('');
   protected readonly draftNotes = signal('');
   protected readonly days = signal<DaySummary[]>([]);
@@ -68,11 +69,16 @@ export class App {
     if (!title) {
       return;
     }
+    const day = this.parseSwissDay(this.draftDay());
+    if (!day) {
+      this.error.set('Use a Swiss date format like 20.04.2026.');
+      return;
+    }
 
     this.busy.set(true);
     this.http
       .post<Todo>(`${this.apiBaseUrl}/todos`, {
-        day: this.selectedDay(),
+        day,
         title,
         notes: this.draftNotes()
       })
@@ -80,7 +86,7 @@ export class App {
         next: () => {
           this.draftTitle.set('');
           this.draftNotes.set('');
-          this.loadDay(this.selectedDay());
+          this.selectDay(day);
         },
         error: () => this.error.set('Unable to save todo.'),
         complete: () => this.busy.set(false)
@@ -89,6 +95,7 @@ export class App {
 
   protected selectDay(day: string): void {
     this.selectedDay.set(day);
+    this.draftDay.set(this.formatSwissDay(day));
   }
 
   protected toggle(todo: Todo): void {
@@ -112,6 +119,27 @@ export class App {
   protected formatDay(day: string): string {
     const [year, month, date] = day.split('-');
     return `${date}.${month}.${year}`;
+  }
+
+  protected formatSwissDay(day: string): string {
+    return this.formatDay(day);
+  }
+
+  protected draftDayChange(value: string): void {
+    this.draftDay.set(value);
+  }
+
+  protected swissDayPlaceholder(): string {
+    return 'TT.MM.JJJJ';
+  }
+
+  private parseSwissDay(value: string): string | null {
+    const match = value.trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (!match) {
+      return null;
+    }
+    const [, date, month, year] = match;
+    return `${year}-${month}-${date}`;
   }
 
   protected toggleTheme(): void {

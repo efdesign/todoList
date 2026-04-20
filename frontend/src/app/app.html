@@ -22,10 +22,16 @@
         <h2>Add todo</h2>
         <span>{{ formatDay(selectedDay()) }}</span>
       </div>
-      <label>
-        Task
-        <input [ngModel]="draftTitle()" (ngModelChange)="draftTitle.set($event)" placeholder="Write the next action" />
-      </label>
+      <div class="composer-row">
+        <label>
+          Task
+          <input [ngModel]="draftTitle()" (ngModelChange)="draftTitle.set($event)" placeholder="Write the next action" />
+        </label>
+        <label>
+          Date
+          <input [ngModel]="draftDay()" (ngModelChange)="draftDayChange($event)" [placeholder]="swissDayPlaceholder()" inputmode="numeric" />
+        </label>
+      </div>
       <label>
         Notes
         <textarea [ngModel]="draftNotes()" (ngModelChange)="draftNotes.set($event)" rows="4" placeholder="Optional detail"></textarea>
