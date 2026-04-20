@@ -58,7 +58,7 @@
     <section class="panel list">
       <div class="panel-head">
         <h2>{{ overviewTitle() }}</h2>
-        <span>{{ selectedDay() ? selectedTodos().length : todos().length }} items</span>
+        <span>{{ selectedDay() ? selectedTodos().length : overviewCount() }} items</span>
       </div>
 
       @if (selectedDay()) {

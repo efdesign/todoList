@@ -36,6 +36,7 @@ export class App {
   protected readonly draftNotes = signal('');
   protected readonly days = signal<DaySummary[]>([]);
   protected readonly todos = signal<Todo[]>([]);
+  protected readonly allTodos = signal<Todo[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly theme = signal<'dark' | 'light'>(this.loadTheme());
@@ -49,12 +50,12 @@ export class App {
   }
 
   protected readonly selectedTodos = computed(() =>
-    this.selectedDay() ? this.todos().filter((todo) => todo.day === this.selectedDay()) : this.todos()
+    this.selectedDay() ? this.allTodos().filter((todo) => todo.day === this.selectedDay()) : this.allTodos()
   );
 
   protected readonly groupedTodos = computed(() => {
     const grouped = new Map<string, Todo[]>();
-    for (const todo of this.todos()) {
+    for (const todo of this.allTodos()) {
       const items = grouped.get(todo.day) ?? [];
       items.push(todo);
       grouped.set(todo.day, items);
@@ -77,9 +78,11 @@ export class App {
     this.selectedDay() ? this.formatDay(this.selectedDay() as string) : 'All tasks'
   );
 
+  protected readonly overviewCount = computed(() => this.allTodos().length);
+
   constructor() {
     effect(() => {
-      this.loadDay(this.selectedDay() ?? this.today());
+      this.loadData();
     });
 
     effect(() => {
@@ -125,14 +128,14 @@ export class App {
 
   protected toggle(todo: Todo): void {
     this.http.patch<Todo>(`${this.apiBaseUrl}/todos/${todo.id}`, { done: !todo.done }).subscribe({
-      next: () => this.loadDay(this.selectedDay() ?? this.today()),
+      next: () => this.loadData(),
       error: () => this.error.set('Unable to update todo.')
     });
   }
 
   protected remove(todo: Todo): void {
     this.http.delete<void>(`${this.apiBaseUrl}/todos/${todo.id}`).subscribe({
-      next: () => this.loadDay(this.selectedDay() ?? this.today()),
+      next: () => this.loadData(),
       error: () => this.error.set('Unable to delete todo.')
     });
   }
@@ -176,7 +179,7 @@ export class App {
     return savedTheme === 'light' ? 'light' : 'dark';
   }
 
-  private loadDay(day: string): void {
+  private loadData(): void {
     this.error.set('');
 
     this.http.get<DaySummary[]>(`${this.apiBaseUrl}/days`).subscribe({
@@ -184,8 +187,11 @@ export class App {
       error: () => this.error.set('Backend is not available yet.')
     });
 
-    this.http.get<Todo[]>(`${this.apiBaseUrl}/todos`, { params: { day } }).subscribe({
-      next: (todos) => this.todos.set(todos),
+    this.http.get<Todo[]>(`${this.apiBaseUrl}/todos`).subscribe({
+      next: (todos) => {
+        this.todos.set(todos);
+        this.allTodos.set(todos);
+      },
       error: () => this.error.set('Backend is not available yet.')
     });
   }

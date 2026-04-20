@@ -22,3 +22,4 @@
 - Step 6: Fix the theme toggle so it actually switches the rendered color scheme, improve the visual hierarchy and spacing, and update the visible semver label to v0.1.3.
 - Step 7: Add an editable Swiss-format date field to the todo composer, defaulting to today and syncing the selected day when a todo is created.
 - Step 8: Make the day list act as a toggle filter for the task overview, so clicking the active day again clears the filter and shows all todos grouped by day.
+- Step 9: Keep a full in-memory todo cache so the unfiltered overview can display all stored tasks, including older days such as 19.04.2026.
