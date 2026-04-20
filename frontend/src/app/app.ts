@@ -26,6 +26,7 @@ type DaySummary = {
 })
 export class App {
   private readonly http = inject(HttpClient);
+  private mutationSnapshot: Todo[] | null = null;
 
   protected readonly apiBaseUrl = 'http://127.0.0.1:8000/api';
   protected readonly selectedDay = signal<string | null>(this.today());
@@ -37,7 +38,6 @@ export class App {
   protected readonly editingTodoId = signal<number | null>(null);
   protected readonly composerTitle = computed(() => (this.editingTodoId() ? 'Edit todo' : 'Add todo'));
   protected readonly submitLabel = computed(() => (this.editingTodoId() ? 'Save todo' : 'Add todo'));
-  protected readonly days = signal<DaySummary[]>([]);
   protected readonly todos = signal<Todo[]>([]);
   protected readonly allTodos = signal<Todo[]>([]);
   protected readonly hideCompleted = signal(false);
@@ -58,6 +58,8 @@ export class App {
       ? this.allTodos().filter((todo) => todo.day === this.selectedDay())
       : this.allTodos().filter((todo) => (this.hideCompleted() ? !todo.done : true))
   );
+
+  protected readonly days = computed(() => this.buildDaySummaries(this.allTodos()));
 
   protected readonly groupedTodos = computed(() => {
     const grouped = new Map<string, Todo[]>();
@@ -118,27 +120,65 @@ export class App {
       return;
     }
 
-    this.busy.set(true);
     const editingTodoId = this.editingTodoId();
+    const notes = this.draftNotes();
+    const existingTodo = editingTodoId ? this.allTodos().find((item) => item.id === editingTodoId) : null;
+    const optimisticTodo: Todo = editingTodoId && existingTodo
+      ? {
+          ...existingTodo,
+          day,
+          title,
+          notes
+        }
+      : {
+          id: -Date.now(),
+          day,
+          title,
+          notes,
+          done: false,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+
+    this.mutationSnapshot = this.allTodos();
+    this.busy.set(true);
+    this.error.set('');
+
+    if (editingTodoId) {
+      if (existingTodo) {
+        this.upsertTodo(optimisticTodo);
+      }
+    } else {
+      this.allTodos.update((current) => [optimisticTodo, ...current]);
+      this.todos.update((current) => [optimisticTodo, ...current]);
+    }
+
     const request = editingTodoId
       ? this.http.patch<Todo>(`${this.apiBaseUrl}/todos/${editingTodoId}`, {
           title,
-          notes: this.draftNotes(),
+          notes,
           day
         })
       : this.http.post<Todo>(`${this.apiBaseUrl}/todos`, {
           day,
           title,
-          notes: this.draftNotes()
+          notes
         });
 
     request.subscribe({
-      next: () => {
+      next: (todo) => {
+        this.replaceOptimisticTodo(optimisticTodo.id, todo);
         this.clearComposer();
-        this.selectDay(day);
+        this.selectedDay.set(day);
       },
-      error: () => this.error.set(editingTodoId ? 'Unable to update todo.' : 'Unable to save todo.'),
-      complete: () => this.busy.set(false)
+      error: () => {
+        this.restoreMutationSnapshot();
+        this.error.set(editingTodoId ? 'Unable to update todo.' : 'Unable to save todo.');
+      },
+      complete: () => {
+        this.busy.set(false);
+        this.mutationSnapshot = null;
+      }
     });
   }
 
@@ -230,11 +270,6 @@ export class App {
   private loadData(): void {
     this.error.set('');
 
-    this.http.get<DaySummary[]>(`${this.apiBaseUrl}/days`).subscribe({
-      next: (days) => this.days.set(days),
-      error: () => this.error.set('Backend is not available yet.')
-    });
-
     this.http.get<Todo[]>(`${this.apiBaseUrl}/todos`).subscribe({
       next: (todos) => {
         this.todos.set(todos);
@@ -242,5 +277,47 @@ export class App {
       },
       error: () => this.error.set('Backend is not available yet.')
     });
+  }
+
+  private upsertTodo(todo: Todo): void {
+    this.replaceTodoInSignal(this.allTodos, todo);
+    this.replaceTodoInSignal(this.todos, todo);
+  }
+
+  private replaceOptimisticTodo(optimisticId: number, todo: Todo): void {
+    this.allTodos.update((current) => current.map((item) => (item.id === optimisticId ? todo : item)));
+    this.todos.update((current) => current.map((item) => (item.id === optimisticId ? todo : item)));
+  }
+
+  private restoreMutationSnapshot(): void {
+    if (!this.mutationSnapshot) {
+      return;
+    }
+
+    this.allTodos.set(this.mutationSnapshot);
+    this.todos.set(this.mutationSnapshot);
+    this.mutationSnapshot = null;
+  }
+
+  private replaceTodoInSignal(target: typeof this.allTodos, todo: Todo): void {
+    target.update((current) => {
+      const next = current.filter((item) => item.id !== todo.id);
+      return [todo, ...next];
+    });
+  }
+
+  private buildDaySummaries(todos: Todo[]): DaySummary[] {
+    const grouped = new Map<string, DaySummary>();
+
+    for (const todo of todos) {
+      const summary = grouped.get(todo.day) ?? { day: todo.day, total: 0, completed: 0 };
+      summary.total += 1;
+      if (todo.done) {
+        summary.completed += 1;
+      }
+      grouped.set(todo.day, summary);
+    }
+
+    return Array.from(grouped.values()).sort((left, right) => right.day.localeCompare(left.day));
   }
 }

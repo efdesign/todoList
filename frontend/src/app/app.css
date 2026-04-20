@@ -44,6 +44,13 @@
   box-sizing: border-box;
 }
 
+button,
+a[href],
+[role="button"],
+summary {
+  cursor: pointer;
+}
+
 main.shell {
   max-width: 1180px;
   margin: 0 auto;
@@ -170,8 +177,12 @@ h1 {
 .composer-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
-  flex-wrap: wrap;
+}
+
+.composer-actions .primary {
+  margin-left: auto;
 }
 
 .day,
@@ -245,7 +256,6 @@ textarea {
   background: transparent;
   color: var(--muted);
   padding-inline: 0;
-  align-self: flex-end;
 }
 
 .todo-card {
@@ -262,7 +272,7 @@ textarea {
 }
 
 .todo-card.done {
-  border-bottom-color: var(--accent);
+  opacity: 0.95;
 }
 
 .todo-main {
@@ -332,8 +342,6 @@ textarea {
   align-self: start;
   font-size: 0.82rem;
   color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .edit {
@@ -344,16 +352,12 @@ textarea {
   align-self: start;
   font-size: 0.82rem;
   color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .cancel {
   padding: 0;
   background: transparent;
   border: 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .todo-card.done .todo-title-row,

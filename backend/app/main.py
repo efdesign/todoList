@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -129,7 +129,8 @@ def create_todo(payload: TodoCreate) -> dict[str, Any]:
 
 
 @app.patch("/api/todos/{todo_id}")
-def update_todo(todo_id: int, payload: TodoUpdate) -> dict[str, Any]:
+async def update_todo(todo_id: int, request: Request) -> dict[str, Any]:
+    payload = TodoUpdate.model_validate(await request.json())
     updates: list[str] = []
     values: list[Any] = []
     if payload.title is not None:

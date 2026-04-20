@@ -25,3 +25,6 @@
 - Step 9: Keep a full in-memory todo cache so the unfiltered overview can display all stored tasks, including older days such as 19.04.2026.
 - Step 10: Tighten the overview spacing, use a single darker separator between day groups, and add a toggle to hide completed todos in the all-tasks view.
 - Step 11: Make the all-tasks hide toggle match the other toolbar buttons, allow editing todos through the composer, and keep the last item in a group borderless.
+- Step 12: Make todo add/edit optimistic in local signals, keep the overview and day summaries computed from the cache, and roll back local state if the server update fails.
+- Step 13: Ensure launch.bat and launch.ps1 terminate stale backend/frontend listeners on ports 8000 and 4200 before relaunching, so date edits persist through the live API and refresh correctly in the UI.
+- Step 14: Make clicking the tray icon open the app in the browser as the default action, matching the existing Open app menu item.

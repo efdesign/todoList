@@ -39,6 +39,21 @@ def start_process(command: list[str], cwd: Path) -> subprocess.Popen[str]:
     return subprocess.Popen(command, cwd=cwd, creationflags=creationflags)
 
 
+def terminate_process_tree(process: subprocess.Popen[str]) -> None:
+    if process.poll() is not None:
+        return
+
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    else:
+        process.terminate()
+
+
 def main() -> None:
     backend = start_process([sys.executable, "run_backend.py"], BACKEND_DIR)
     frontend = start_process(npm_command() + ["run", "start", "--", "--host", "127.0.0.1", "--port", "4200"], FRONTEND_DIR)
@@ -48,15 +63,17 @@ def main() -> None:
 
     def stop_app(_: pystray.Icon) -> None:
         for process in (frontend, backend):
-            if process.poll() is None:
-                process.terminate()
+            terminate_process_tree(process)
         icon.stop()
 
     icon = pystray.Icon(
         "daily-todo",
         create_icon(),
         "Daily Todo",
-        menu=pystray.Menu(pystray.MenuItem("Open app", open_app), pystray.MenuItem("Exit", stop_app)),
+        menu=pystray.Menu(
+            pystray.MenuItem("Open app", open_app, default=True),
+            pystray.MenuItem("Exit", stop_app),
+        ),
     )
 
     def monitor() -> None:
