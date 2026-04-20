@@ -1,0 +1,18 @@
+# Requirements
+
+## Initial request
+- Build a daily todo list application with an Angular frontend using signals.
+- Use a Python FastAPI backend with a local `.venv` environment.
+- Store all todos in SQLite.
+- Group todos by day.
+- Provide a minimalistic UI.
+- Add a launcher script (`.bat` or `.ps1`) to start the app.
+- Add a tray icon with actions to open the browser at the app URL and close the app by stopping the backend process.
+- Keep live reload enabled for development.
+- Record each development step and any new requirements in this file.
+- Commit each step with semver-style versioning and proper commit messages.
+- Do not use emojis.
+
+## Development log
+- Step 1: Scaffold the project structure and establish the requirements ledger.
+- Step 2: Replace the Angular starter with the daily todo UI and add the FastAPI backend, tray launcher, and local startup scripts.

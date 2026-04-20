@@ -1,0 +1,178 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  color: #e9ecef;
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.08), transparent 32%),
+    linear-gradient(135deg, #0f1115 0%, #171a21 48%, #101317 100%);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+main.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+  color: #9aa4b2;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 5vw, 4.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  max-width: 10ch;
+}
+
+.lede {
+  margin-top: 16px;
+  max-width: 52ch;
+  color: #aab3bf;
+  font-size: 1.02rem;
+}
+
+.status {
+  align-self: flex-start;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #c7ced9;
+}
+
+.status.error {
+  color: #ffb4b4;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 1.15fr;
+  gap: 20px;
+}
+
+.panel {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background: rgba(13, 16, 21, 0.82);
+  backdrop-filter: blur(18px);
+  padding: 20px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.days,
+.composer,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.day,
+.primary,
+.ghost {
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font: inherit;
+  color: inherit;
+}
+
+.day {
+  display: flex;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.day.active {
+  background: #f1f5f9;
+  color: #111827;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: #c7ced9;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f8fafc;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font: inherit;
+}
+
+.primary {
+  background: #f1f5f9;
+  color: #111827;
+  font-weight: 600;
+}
+
+.ghost {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.todo {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.todo.done {
+  opacity: 0.66;
+}
+
+.todo label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty {
+  color: #9aa4b2;
+}
+
+@media (max-width: 960px) {
+  .hero,
+  .grid {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .status {
+    justify-self: start;
+  }
+}
