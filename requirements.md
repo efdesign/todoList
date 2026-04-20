@@ -17,3 +17,4 @@
 - Step 1: Scaffold the project structure and establish the requirements ledger.
 - Step 2: Replace the Angular starter with the daily todo UI and add the FastAPI backend, tray launcher, and local startup scripts.
 - Step 3: Fix Windows tray startup so the Angular dev server is launched through the correct npm executable.
+- Step 4: Add a repository-wide ignore file, keep SQLite and build artifacts out of git, and compact the daily todo UI with clearer hierarchy and date formatting.

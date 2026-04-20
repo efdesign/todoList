@@ -12,24 +12,10 @@
   </section>
 
   <section class="grid">
-    <aside class="panel days">
-      <div class="panel-head">
-        <h2>Days</h2>
-      </div>
-      <button class="day" [class.active]="selectedDay() === today()" (click)="selectDay(today())">
-        <span>Today</span>
-      </button>
-      @for (day of days(); track day.day) {
-        <button class="day" [class.active]="selectedDay() === day.day" (click)="selectDay(day.day)">
-          <span>{{ day.day }}</span>
-          <small>{{ day.completed }}/{{ day.total }}</small>
-        </button>
-      }
-    </aside>
-
     <section class="panel composer">
       <div class="panel-head">
-        <h2>{{ selectedDay() }}</h2>
+        <h2>Add todo</h2>
+        <span>{{ formatDay(selectedDay()) }}</span>
       </div>
       <label>
         Task
@@ -42,9 +28,25 @@
       <button class="primary" [disabled]="busy()" (click)="addTodo()">Add todo</button>
     </section>
 
+    <aside class="panel days">
+      <div class="panel-head">
+        <h2>Days</h2>
+      </div>
+      <button class="day" [class.active]="selectedDay() === today()" (click)="selectDay(today())">
+        <span>Today</span>
+        <small>{{ formatDay(today()) }}</small>
+      </button>
+      @for (day of days(); track day.day) {
+        <button class="day" [class.active]="selectedDay() === day.day" (click)="selectDay(day.day)">
+          <span>{{ formatDay(day.day) }}</span>
+          <small>{{ day.completed }}/{{ day.total }}</small>
+        </button>
+      }
+    </aside>
+
     <section class="panel list">
       <div class="panel-head">
-        <h2>Todos</h2>
+        <h2>Task overview</h2>
         <span>{{ selectedTodos().length }} items</span>
       </div>
 
@@ -52,15 +54,20 @@
         <p class="empty">No todos for this day yet.</p>
       } @else {
         @for (todo of selectedTodos(); track todo.id) {
-          <article class="todo" [class.done]="todo.done">
-            <label>
-              <input type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
-              <span>{{ todo.title }}</span>
-            </label>
-            @if (todo.notes) {
-              <p>{{ todo.notes }}</p>
-            }
-            <button class="ghost" (click)="remove(todo)">Remove</button>
+          <article class="todo-card" [class.done]="todo.done">
+            <div class="todo-main">
+              <label class="todo-check">
+                <input type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
+                <span>{{ todo.title }}</span>
+              </label>
+              <div class="todo-meta">
+                <span>{{ formatDay(todo.day) }}</span>
+                @if (todo.notes) {
+                  <span>{{ todo.notes }}</span>
+                }
+              </div>
+            </div>
+            <button class="ghost remove" (click)="remove(todo)">Remove</button>
           </article>
         }
       }

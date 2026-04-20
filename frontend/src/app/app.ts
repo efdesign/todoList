@@ -93,6 +93,11 @@ export class App {
     return new Date().toISOString().slice(0, 10);
   }
 
+  protected formatDay(day: string): string {
+    const [year, month, date] = day.split('-');
+    return `${date}.${month}.${year}`;
+  }
+
   private loadDay(day: string): void {
     this.error.set('');
 

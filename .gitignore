@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+ENV/
+env/
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# FastAPI / local data
+backend/data/
+*.sqlite3
+*.db
+
+# Node / Angular
+node_modules/
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+frontend/.cache/
+frontend/coverage/
+frontend/.vite/
+
+# Editor / OS
+.vscode/*.log
+.DS_Store
+Thumbs.db
