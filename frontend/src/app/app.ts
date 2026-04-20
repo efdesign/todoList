@@ -1,6 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, HostBinding, computed, effect, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ComposerPanelComponent } from './components/composer-panel.component';
+import { DaysPanelComponent } from './components/days-panel.component';
+import { HeroPanelComponent } from './components/hero-panel.component';
+import { TasksPanelComponent } from './components/tasks-panel.component';
 
 type Todo = {
   id: number;
@@ -20,13 +23,15 @@ type DaySummary = {
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule],
+  standalone: true,
+  imports: [HeroPanelComponent, ComposerPanelComponent, TasksPanelComponent, DaysPanelComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
   private readonly http = inject(HttpClient);
   private mutationSnapshot: Todo[] | null = null;
+  private nextOptimisticId = -1;
 
   protected readonly apiBaseUrl = 'http://127.0.0.1:8000/api';
   protected readonly selectedDay = signal<string | null>(this.today());
@@ -42,7 +47,6 @@ export class App {
   protected readonly composerToggleLabel = computed(() =>
     this.composerCollapsed() ? 'Expand add todo' : 'Collapse add todo'
   );
-  protected readonly todos = signal<Todo[]>([]);
   protected readonly allTodos = signal<Todo[]>([]);
   protected readonly hideCompleted = signal(false);
   protected readonly busy = signal(false);
@@ -102,9 +106,7 @@ export class App {
   );
 
   constructor() {
-    effect(() => {
-      this.loadData();
-    });
+    this.loadData();
 
     effect(() => {
       const theme = this.theme();
@@ -135,7 +137,7 @@ export class App {
         notes
       }
       : {
-        id: -Date.now(),
+        id: this.nextOptimisticId--,
         day,
         title,
         notes,
@@ -154,7 +156,6 @@ export class App {
       }
     } else {
       this.allTodos.update((current) => [optimisticTodo, ...current]);
-      this.todos.update((current) => [optimisticTodo, ...current]);
     }
 
     const request = editingTodoId
@@ -280,7 +281,6 @@ export class App {
 
     this.http.get<Todo[]>(`${this.apiBaseUrl}/todos`).subscribe({
       next: (todos) => {
-        this.todos.set(todos);
         this.allTodos.set(todos);
       },
       error: () => this.error.set('Backend is not available yet.')
@@ -289,12 +289,10 @@ export class App {
 
   private upsertTodo(todo: Todo): void {
     this.replaceTodoInSignal(this.allTodos, todo);
-    this.replaceTodoInSignal(this.todos, todo);
   }
 
   private replaceOptimisticTodo(optimisticId: number, todo: Todo): void {
     this.allTodos.update((current) => current.map((item) => (item.id === optimisticId ? todo : item)));
-    this.todos.update((current) => current.map((item) => (item.id === optimisticId ? todo : item)));
   }
 
   private restoreMutationSnapshot(): void {
@@ -303,7 +301,6 @@ export class App {
     }
 
     this.allTodos.set(this.mutationSnapshot);
-    this.todos.set(this.mutationSnapshot);
     this.mutationSnapshot = null;
   }
 

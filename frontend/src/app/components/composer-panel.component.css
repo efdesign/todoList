@@ -1,0 +1,172 @@
+:host {
+  display: block;
+}
+
+.panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 10px;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+.composer {
+  width: 100%;
+  justify-self: start;
+  grid-column: 1 / -1;
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 14px;
+  margin-bottom: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-strong) 100%, var(--fg));
+}
+
+.composer-inner {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 10px;
+}
+
+.panel-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.panel-head span,
+label,
+.day-placeholder {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.composer,
+.composer-inner,
+.composer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.composer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 8px;
+  align-items: end;
+}
+
+.date-field {
+  width: fit-content;
+  max-width: 100%;
+  justify-self: end;
+}
+
+.date-field input {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.task-field {
+  min-width: 0;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  color: var(--fg);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.primary,
+.ghost {
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font: inherit;
+  color: inherit;
+}
+
+.primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface));
+  color: var(--fg);
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.ghost {
+  background: transparent;
+  color: var(--muted);
+  padding-inline: 0;
+}
+
+.cancel {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.composer-actions .primary {
+  margin-left: auto;
+}
+
+.composer-row {
+  gap: 6px;
+}
+
+@media (max-width: 960px) {
+  .panel {
+    padding: 8px;
+  }
+
+  .composer-body {
+    gap: 5px;
+  }
+
+  .composer-row {
+    grid-template-columns: 1fr;
+  }
+
+  .date-field {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .date-field input {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -31,3 +31,5 @@
 - Step 15: Keep the days filter and task overview side by side on both desktop and mobile, while letting the add todo panel collapse and the date input stay compact.
 - Step 16: Narrow the days filter column, let the add todo panel stay meaningfully wider, and restore the horizontal separator under the composer so it joins the days divider in a T shape.
 - Step 17: Rename the overview label to Tasks, and halve the shell padding on mobile while keeping the header copy compact.
+- Step 18: Split the UI styling into component-scoped stylesheets so each panel owns the styles it needs, while keeping the root stylesheet limited to shell layout and theme variables.
+- Step 19: Restore the v0.1.12 visual parity after the stylesheet split by fixing the mobile/grid layout and moving the missing shared control styles into the component stylesheets.

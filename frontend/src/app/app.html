@@ -1,154 +1,20 @@
 <main class="shell">
-    <section class="hero">
-        <div>
-            <p class="eyebrow">
-                {{ title() }}
-                <span class="version-row">
-                    <span class="version">{{ version() }}</span>
-                    <span class="status-inline" [class.error]="!!error()">
-                        <span class="status-dot"></span>
-                        <span>{{ error() || 'Ready' }}</span>
-                    </span>
-                </span>
-            </p>
-            <h1>One day, one list.</h1>
-            <p class="lede">Track tasks by day, sync to SQLite, and keep the app ready for local development.</p>
-        </div>
-
-        <div class="hero-actions">
-            <button class="theme-toggle" type="button" (click)="toggleTheme()">
-                {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
-            </button>
-        </div>
-    </section>
+    <app-hero-panel [title]="title()" [version]="version()" [error]="error()" [theme]="theme()"
+        (toggleTheme)="toggleTheme()"></app-hero-panel>
 
     <section class="grid">
-        <section class="panel composer" [class.collapsed]="composerCollapsed()">
-            <div class="composer-inner">
-                <div class="panel-head">
-                    <h2>{{ composerTitle() }}</h2>
-                    <div class="panel-head-actions">
-                        <span>{{ selectedDayLabel() }}</span>
-                        <button class="ghost collapse-toggle" type="button" (click)="toggleComposer()">
-                            {{ composerToggleLabel() }}
-                        </button>
-                    </div>
-                </div>
-                @if (!composerCollapsed()) {
-                <div class="composer-body">
-                    <div class="composer-row">
-                        <label class="task-field">
-                            Task
-                            <input [ngModel]="draftTitle()" (ngModelChange)="draftTitle.set($event)"
-                                placeholder="Write the next action" />
-                        </label>
-                        <label class="date-field">
-                            Date
-                            <input [ngModel]="draftDay()" (ngModelChange)="draftDayChange($event)"
-                                [placeholder]="swissDayPlaceholder()" inputmode="numeric" />
-                        </label>
-                    </div>
-                    <label>
-                        Notes
-                        <textarea [ngModel]="draftNotes()" (ngModelChange)="draftNotes.set($event)" rows="4"
-                            placeholder="Optional detail"></textarea>
-                    </label>
-                    <div class="composer-actions">
-                        @if (editingTodoId() !== null) {
-                        <button class="ghost cancel" type="button" (click)="cancelEdit()">Cancel edit</button>
-                        }
-                        <button class="primary" [disabled]="busy()" (click)="addTodo()">{{ submitLabel() }}</button>
-                    </div>
-                </div>
-                }
-            </div>
-        </section>
+        <app-composer-panel [title]="composerTitle()" [selectedDayLabel]="selectedDayLabel()"
+            [toggleLabel]="composerToggleLabel()" [(draftTitle)]="draftTitle" [(draftDay)]="draftDay"
+            [(draftNotes)]="draftNotes" [submitLabel]="submitLabel()" [editing]="editingTodoId() !== null"
+            [busy]="busy()" [collapsed]="composerCollapsed()" [dayPlaceholder]="swissDayPlaceholder()"
+            (toggle)="toggleComposer()" (submit)="addTodo()" (cancel)="cancelEdit()"></app-composer-panel>
 
-        <section class="panel list">
-            <div class="panel-head">
-                <div class="panel-head-actions">
-                    @if (!selectedDay()) {
-                    <button class="ghost collapse-toggle count-toggle" type="button"
-                        (click)="toggleCompletedVisibility()">
-                        {{ visibleCount() }} items · {{ showCompletedLabel() }}
-                    </button>
-                    }
-                </div>
-                <h2>Tasks</h2>
-                @if (selectedDay()) {
-                <span>{{ selectedTodos().length }} items</span>
-                }
-            </div>
+        <app-tasks-panel [selectedDay]="selectedDay()" [selectedTodos]="selectedTodos()" [groups]="groupedTodos()"
+            [visibleCount]="visibleCount()" [showCompletedLabel]="showCompletedLabel()" [formatDay]="formatDay"
+            (toggleCompleted)="toggleCompletedVisibility()" (toggleTodo)="toggle($event)" (editTodo)="edit($event)"
+            (removeTodo)="remove($event)"></app-tasks-panel>
 
-            @if (selectedDay()) {
-            @if (selectedTodos().length === 0) {
-            <p class="empty">No todos for this day yet.</p>
-            } @else {
-            @for (todo of selectedTodos(); track todo.id) {
-            <article class="todo-card" [class.done]="todo.done">
-                <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
-                <button class="todo-body" type="button" (click)="edit(todo)">
-                    <div class="todo-title-row">
-                        <span class="todo-title">{{ todo.title }}</span>
-                        <span class="todo-date">{{ formatDay(todo.day) }}</span>
-                    </div>
-                    @if (todo.notes) {
-                    <div class="todo-meta">{{ todo.notes }}</div>
-                    }
-                </button>
-                <div class="todo-actions">
-                    <button class="ghost remove" type="button" (click)="remove(todo)">Remove</button>
-                </div>
-            </article>
-            }
-            }
-            } @else {
-            @if (groupedTodos().length === 0) {
-            <p class="empty">No todos yet.</p>
-            } @else {
-            @for (group of groupedTodos(); track group.day) {
-            <section class="group-block">
-                <div class="group-head">
-                    <h3>{{ formatDay(group.day) }}</h3>
-                    <span>{{ group.doneCount }}/{{ group.items.length }}</span>
-                </div>
-                @for (todo of group.items; track todo.id) {
-                <article class="todo-card" [class.done]="todo.done">
-                    <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
-                    <button class="todo-body" type="button" (click)="edit(todo)">
-                        <div class="todo-title-row">
-                            <span class="todo-title">{{ todo.title }}</span>
-                            <span class="todo-date">{{ formatDay(todo.day) }}</span>
-                        </div>
-                        @if (todo.notes) {
-                        <div class="todo-meta">{{ todo.notes }}</div>
-                        }
-                    </button>
-                    <div class="todo-actions">
-                        <button class="ghost remove" type="button" (click)="remove(todo)">Remove</button>
-                    </div>
-                </article>
-                }
-            </section>
-            }
-            }
-            }
-        </section>
-
-        <aside class="panel days">
-            <div class="panel-head">
-                <h2>Days</h2>
-            </div>
-            <button class="day" [class.active]="selectedDay() === today()" (click)="selectDay(today())">
-                <span>Today</span>
-                <small>{{ formatDay(today()) }}</small>
-            </button>
-            @for (day of days(); track day.day) {
-            <button class="day" [class.active]="selectedDay() === day.day" (click)="selectDay(day.day)">
-                <span>{{ formatDay(day.day) }}</span>
-                <small>{{ day.completed }}/{{ day.total }}</small>
-            </button>
-            }
-        </aside>
+        <app-days-panel [selectedDay]="selectedDay()" [today]="today()" [days]="days()" [formatDay]="formatDay"
+            (selectDay)="selectDay($event)"></app-days-panel>
     </section>
 </main>

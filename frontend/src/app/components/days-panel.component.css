@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 10px;
+}
+
+h2,
+small {
+  margin: 0;
+}
+
+.days {
+  grid-column: 2;
+  padding-left: 18px;
+  border-left: 1px solid color-mix(in srgb, var(--border-strong) 90%, var(--fg));
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.day {
+  display: grid;
+  gap: 2px;
+  align-items: start;
+  text-align: left;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.day span {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.day small {
+  color: var(--muted);
+}
+
+.day.active {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.day.active span,
+.day.active small {
+  color: var(--fg);
+}
+
+@media (max-width: 960px) {
+  .panel {
+    padding: 8px;
+  }
+
+  .days {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
