@@ -1,7 +1,16 @@
 <main class="shell">
     <section class="hero">
         <div>
-            <p class="eyebrow">{{ title() }} <span class="version">{{ version() }}</span></p>
+            <p class="eyebrow">
+                {{ title() }}
+                <span class="version-row">
+                    <span class="version">{{ version() }}</span>
+                    <span class="status-inline" [class.error]="!!error()">
+                        <span class="status-dot"></span>
+                        <span>{{ error() || 'Ready' }}</span>
+                    </span>
+                </span>
+            </p>
             <h1>One day, one list.</h1>
             <p class="lede">Track tasks by day, sync to SQLite, and keep the app ready for local development.</p>
         </div>
@@ -10,40 +19,48 @@
             <button class="theme-toggle" type="button" (click)="toggleTheme()">
                 {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
             </button>
-            <div class="status" [class.error]="!!error()">
-                <span>{{ error() || 'Ready' }}</span>
-            </div>
         </div>
     </section>
 
     <section class="grid">
-        <section class="panel composer">
-            <div class="panel-head">
-                <h2>{{ composerTitle() }}</h2>
-                <span>{{ selectedDayLabel() }}</span>
-            </div>
-            <div class="composer-row">
-                <label>
-                    Task
-                    <input [ngModel]="draftTitle()" (ngModelChange)="draftTitle.set($event)"
-                        placeholder="Write the next action" />
-                </label>
-                <label>
-                    Date
-                    <input [ngModel]="draftDay()" (ngModelChange)="draftDayChange($event)"
-                        [placeholder]="swissDayPlaceholder()" inputmode="numeric" />
-                </label>
-            </div>
-            <label>
-                Notes
-                <textarea [ngModel]="draftNotes()" (ngModelChange)="draftNotes.set($event)" rows="4"
-                    placeholder="Optional detail"></textarea>
-            </label>
-            <div class="composer-actions">
-                @if (editingTodoId() !== null) {
-                    <button class="ghost cancel" type="button" (click)="cancelEdit()">Cancel edit</button>
+        <section class="panel composer" [class.collapsed]="composerCollapsed()">
+            <div class="composer-inner">
+                <div class="panel-head">
+                    <h2>{{ composerTitle() }}</h2>
+                    <div class="panel-head-actions">
+                        <span>{{ selectedDayLabel() }}</span>
+                        <button class="ghost collapse-toggle" type="button" (click)="toggleComposer()">
+                            {{ composerToggleLabel() }}
+                        </button>
+                    </div>
+                </div>
+                @if (!composerCollapsed()) {
+                    <div class="composer-body">
+                        <div class="composer-row">
+                            <label class="task-field">
+                                Task
+                                <input [ngModel]="draftTitle()" (ngModelChange)="draftTitle.set($event)"
+                                    placeholder="Write the next action" />
+                            </label>
+                            <label class="date-field">
+                                Date
+                                <input [ngModel]="draftDay()" (ngModelChange)="draftDayChange($event)"
+                                    [placeholder]="swissDayPlaceholder()" inputmode="numeric" />
+                            </label>
+                        </div>
+                        <label>
+                            Notes
+                            <textarea [ngModel]="draftNotes()" (ngModelChange)="draftNotes.set($event)" rows="4"
+                                placeholder="Optional detail"></textarea>
+                        </label>
+                        <div class="composer-actions">
+                            @if (editingTodoId() !== null) {
+                                <button class="ghost cancel" type="button" (click)="cancelEdit()">Cancel edit</button>
+                            }
+                            <button class="primary" [disabled]="busy()" (click)="addTodo()">{{ submitLabel() }}</button>
+                        </div>
+                    </div>
                 }
-                <button class="primary" [disabled]="busy()" (click)="addTodo()">{{ submitLabel() }}</button>
             </div>
         </section>
 
@@ -65,7 +82,7 @@
 
         <section class="panel list">
             <div class="panel-head">
-                <h2>{{ overviewTitle() }}</h2>
+                <h2>Tasks</h2>
                 @if (selectedDay()) {
                     <span>{{ selectedTodos().length }} items</span>
                 } @else {

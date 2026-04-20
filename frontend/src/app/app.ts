@@ -36,8 +36,12 @@ export class App {
   protected readonly draftTitle = signal('');
   protected readonly draftNotes = signal('');
   protected readonly editingTodoId = signal<number | null>(null);
+  protected readonly composerCollapsed = signal(false);
   protected readonly composerTitle = computed(() => (this.editingTodoId() ? 'Edit todo' : 'Add todo'));
   protected readonly submitLabel = computed(() => (this.editingTodoId() ? 'Save todo' : 'Add todo'));
+  protected readonly composerToggleLabel = computed(() =>
+    this.composerCollapsed() ? 'Expand add todo' : 'Collapse add todo'
+  );
   protected readonly todos = signal<Todo[]>([]);
   protected readonly allTodos = signal<Todo[]>([]);
   protected readonly hideCompleted = signal(false);
@@ -192,6 +196,10 @@ export class App {
 
   protected cancelEdit(): void {
     this.clearComposer();
+  }
+
+  protected toggleComposer(): void {
+    this.composerCollapsed.update((current) => !current);
   }
 
   protected selectDay(day: string): void {

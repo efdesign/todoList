@@ -28,3 +28,6 @@
 - Step 12: Make todo add/edit optimistic in local signals, keep the overview and day summaries computed from the cache, and roll back local state if the server update fails.
 - Step 13: Ensure launch.bat and launch.ps1 terminate stale backend/frontend listeners on ports 8000 and 4200 before relaunching, so date edits persist through the live API and refresh correctly in the UI.
 - Step 14: Make clicking the tray icon open the app in the browser as the default action, matching the existing Open app menu item.
+- Step 15: Keep the days filter and task overview side by side on both desktop and mobile, while letting the add todo panel collapse and the date input stay compact.
+- Step 16: Narrow the days filter column, let the add todo panel stay meaningfully wider, and restore the horizontal separator under the composer so it joins the days divider in a T shape.
+- Step 17: Rename the overview label to Tasks, and halve the shell padding on mobile while keeping the header copy compact.
