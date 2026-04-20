@@ -28,7 +28,7 @@ export class App {
   private readonly http = inject(HttpClient);
 
   protected readonly apiBaseUrl = 'http://127.0.0.1:8000/api';
-  protected readonly selectedDay = signal(this.today());
+  protected readonly selectedDay = signal<string | null>(this.today());
   protected readonly title = signal('Daily todo');
   protected readonly version = signal('v0.1.3');
   protected readonly draftDay = signal(this.formatSwissDay(this.today()));
@@ -49,12 +49,37 @@ export class App {
   }
 
   protected readonly selectedTodos = computed(() =>
-    this.todos().filter((todo) => todo.day === this.selectedDay())
+    this.selectedDay() ? this.todos().filter((todo) => todo.day === this.selectedDay()) : this.todos()
+  );
+
+  protected readonly groupedTodos = computed(() => {
+    const grouped = new Map<string, Todo[]>();
+    for (const todo of this.todos()) {
+      const items = grouped.get(todo.day) ?? [];
+      items.push(todo);
+      grouped.set(todo.day, items);
+    }
+
+    return Array.from(grouped.entries())
+      .sort(([left], [right]) => right.localeCompare(left))
+      .map(([day, items]) => ({
+        day,
+        items,
+        doneCount: items.filter((item) => item.done).length
+      }));
+  });
+
+  protected readonly overviewTitle = computed(() =>
+    this.selectedDay() ? 'Task overview' : 'All tasks'
+  );
+
+  protected readonly selectedDayLabel = computed(() =>
+    this.selectedDay() ? this.formatDay(this.selectedDay() as string) : 'All tasks'
   );
 
   constructor() {
     effect(() => {
-      this.loadDay(this.selectedDay());
+      this.loadDay(this.selectedDay() ?? this.today());
     });
 
     effect(() => {
@@ -94,20 +119,20 @@ export class App {
   }
 
   protected selectDay(day: string): void {
-    this.selectedDay.set(day);
+    this.selectedDay.update((current) => (current === day ? null : day));
     this.draftDay.set(this.formatSwissDay(day));
   }
 
   protected toggle(todo: Todo): void {
     this.http.patch<Todo>(`${this.apiBaseUrl}/todos/${todo.id}`, { done: !todo.done }).subscribe({
-      next: () => this.loadDay(this.selectedDay()),
+      next: () => this.loadDay(this.selectedDay() ?? this.today()),
       error: () => this.error.set('Unable to update todo.')
     });
   }
 
   protected remove(todo: Todo): void {
     this.http.delete<void>(`${this.apiBaseUrl}/todos/${todo.id}`).subscribe({
-      next: () => this.loadDay(this.selectedDay()),
+      next: () => this.loadDay(this.selectedDay() ?? this.today()),
       error: () => this.error.set('Unable to delete todo.')
     });
   }
