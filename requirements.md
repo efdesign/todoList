@@ -16,3 +16,4 @@
 ## Development log
 - Step 1: Scaffold the project structure and establish the requirements ledger.
 - Step 2: Replace the Angular starter with the daily todo UI and add the FastAPI backend, tray launcher, and local startup scripts.
+- Step 3: Fix Windows tray startup so the Angular dev server is launched through the correct npm executable.

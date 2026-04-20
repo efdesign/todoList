@@ -18,6 +18,12 @@ BACKEND_DIR = ROOT / "backend"
 APP_URL = "http://localhost:4200"
 
 
+def npm_command() -> list[str]:
+    if os.name == "nt":
+        return ["cmd", "/c", "npm.cmd"]
+    return ["npm"]
+
+
 def create_icon() -> Image.Image:
     image = Image.new("RGB", (64, 64), "#111111")
     draw = ImageDraw.Draw(image)
@@ -35,7 +41,7 @@ def start_process(command: list[str], cwd: Path) -> subprocess.Popen[str]:
 
 def main() -> None:
     backend = start_process([sys.executable, "run_backend.py"], BACKEND_DIR)
-    frontend = start_process(["npm", "run", "start", "--", "--host", "127.0.0.1", "--port", "4200"], FRONTEND_DIR)
+    frontend = start_process(npm_command() + ["run", "start", "--", "--host", "127.0.0.1", "--port", "4200"], FRONTEND_DIR)
 
     def open_app(_: pystray.Icon) -> None:
         webbrowser.open(APP_URL)
