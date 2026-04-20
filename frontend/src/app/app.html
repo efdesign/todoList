@@ -1,13 +1,18 @@
-<main class="shell">
+<main class="shell" [class.light]="theme() === 'light'" [class.dark]="theme() === 'dark'">
   <section class="hero">
     <div>
-      <p class="eyebrow">{{ title() }}</p>
+      <p class="eyebrow">{{ title() }} <span class="version">{{ version() }}</span></p>
       <h1>One day, one list.</h1>
       <p class="lede">Track tasks by day, sync to SQLite, and keep the app ready for local development.</p>
     </div>
 
-    <div class="status" [class.error]="!!error()">
-      <span>{{ error() || 'Angular signals + FastAPI + SQLite' }}</span>
+    <div class="hero-actions">
+      <button class="theme-toggle" type="button" (click)="toggleTheme()">
+        {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
+      </button>
+      <div class="status" [class.error]="!!error()">
+        <span>{{ error() || 'Ready' }}</span>
+      </div>
     </div>
   </section>
 
@@ -55,17 +60,15 @@
       } @else {
         @for (todo of selectedTodos(); track todo.id) {
           <article class="todo-card" [class.done]="todo.done">
+            <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
             <div class="todo-main">
-              <label class="todo-check">
-                <input type="checkbox" [checked]="todo.done" (change)="toggle(todo)" />
-                <span>{{ todo.title }}</span>
-              </label>
-              <div class="todo-meta">
-                <span>{{ formatDay(todo.day) }}</span>
-                @if (todo.notes) {
-                  <span>{{ todo.notes }}</span>
-                }
+              <div class="todo-title-row">
+                <span class="todo-title">{{ todo.title }}</span>
+                <span class="todo-date">{{ formatDay(todo.day) }}</span>
               </div>
+              @if (todo.notes) {
+                <div class="todo-meta">{{ todo.notes }}</div>
+              }
             </div>
             <button class="ghost remove" (click)="remove(todo)">Remove</button>
           </article>

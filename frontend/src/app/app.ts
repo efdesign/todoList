@@ -30,12 +30,14 @@ export class App {
   protected readonly apiBaseUrl = 'http://127.0.0.1:8000/api';
   protected readonly selectedDay = signal(this.today());
   protected readonly title = signal('Daily todo');
+  protected readonly version = signal('v0.1.2');
   protected readonly draftTitle = signal('');
   protected readonly draftNotes = signal('');
   protected readonly days = signal<DaySummary[]>([]);
   protected readonly todos = signal<Todo[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  protected readonly theme = signal<'dark' | 'light'>('dark');
 
   protected readonly selectedTodos = computed(() =>
     this.todos().filter((todo) => todo.day === this.selectedDay())
@@ -96,6 +98,10 @@ export class App {
   protected formatDay(day: string): string {
     const [year, month, date] = day.split('-');
     return `${date}.${month}.${year}`;
+  }
+
+  protected toggleTheme(): void {
+    this.theme.update((current) => (current === 'dark' ? 'light' : 'dark'));
   }
 
   private loadDay(day: string): void {

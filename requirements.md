@@ -18,3 +18,4 @@
 - Step 2: Replace the Angular starter with the daily todo UI and add the FastAPI backend, tray launcher, and local startup scripts.
 - Step 3: Fix Windows tray startup so the Angular dev server is launched through the correct npm executable.
 - Step 4: Add a repository-wide ignore file, keep SQLite and build artifacts out of git, and compact the daily todo UI with clearer hierarchy and date formatting.
+- Step 5: Rework the todo layout to be flatter and more compact, add a light/dark switch in the top-right, show the semver version near the title, and add separators between the three main blocks.
