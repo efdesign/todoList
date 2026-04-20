@@ -129,20 +129,20 @@ export class App {
     const existingTodo = editingTodoId ? this.allTodos().find((item) => item.id === editingTodoId) : null;
     const optimisticTodo: Todo = editingTodoId && existingTodo
       ? {
-          ...existingTodo,
-          day,
-          title,
-          notes
-        }
+        ...existingTodo,
+        day,
+        title,
+        notes
+      }
       : {
-          id: -Date.now(),
-          day,
-          title,
-          notes,
-          done: false,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        };
+        id: -Date.now(),
+        day,
+        title,
+        notes,
+        done: false,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
 
     this.mutationSnapshot = this.allTodos();
     this.busy.set(true);
@@ -159,15 +159,15 @@ export class App {
 
     const request = editingTodoId
       ? this.http.patch<Todo>(`${this.apiBaseUrl}/todos/${editingTodoId}`, {
-          title,
-          notes,
-          day
-        })
+        title,
+        notes,
+        day
+      })
       : this.http.post<Todo>(`${this.apiBaseUrl}/todos`, {
-          day,
-          title,
-          notes
-        });
+        day,
+        title,
+        notes
+      });
 
     request.subscribe({
       next: (todo) => {
