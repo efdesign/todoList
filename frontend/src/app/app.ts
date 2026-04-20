@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostBinding, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 type Todo = {
@@ -30,14 +30,22 @@ export class App {
   protected readonly apiBaseUrl = 'http://127.0.0.1:8000/api';
   protected readonly selectedDay = signal(this.today());
   protected readonly title = signal('Daily todo');
-  protected readonly version = signal('v0.1.2');
+  protected readonly version = signal('v0.1.3');
   protected readonly draftTitle = signal('');
   protected readonly draftNotes = signal('');
   protected readonly days = signal<DaySummary[]>([]);
   protected readonly todos = signal<Todo[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly theme = signal<'dark' | 'light'>('dark');
+  protected readonly theme = signal<'dark' | 'light'>(this.loadTheme());
+
+  @HostBinding('class.light') get isLightTheme(): boolean {
+    return this.theme() === 'light';
+  }
+
+  @HostBinding('class.dark') get isDarkTheme(): boolean {
+    return this.theme() === 'dark';
+  }
 
   protected readonly selectedTodos = computed(() =>
     this.todos().filter((todo) => todo.day === this.selectedDay())
@@ -46,6 +54,12 @@ export class App {
   constructor() {
     effect(() => {
       this.loadDay(this.selectedDay());
+    });
+
+    effect(() => {
+      const theme = this.theme();
+      document.documentElement.style.colorScheme = theme;
+      localStorage.setItem('daily-todo-theme', theme);
     });
   }
 
@@ -102,6 +116,11 @@ export class App {
 
   protected toggleTheme(): void {
     this.theme.update((current) => (current === 'dark' ? 'light' : 'dark'));
+  }
+
+  private loadTheme(): 'dark' | 'light' {
+    const savedTheme = localStorage.getItem('daily-todo-theme');
+    return savedTheme === 'light' ? 'light' : 'dark';
   }
 
   private loadDay(day: string): void {

@@ -19,3 +19,4 @@
 - Step 3: Fix Windows tray startup so the Angular dev server is launched through the correct npm executable.
 - Step 4: Add a repository-wide ignore file, keep SQLite and build artifacts out of git, and compact the daily todo UI with clearer hierarchy and date formatting.
 - Step 5: Rework the todo layout to be flatter and more compact, add a light/dark switch in the top-right, show the semver version near the title, and add separators between the three main blocks.
+- Step 6: Fix the theme toggle so it actually switches the rendered color scheme, improve the visual hierarchy and spacing, and update the visible semver label to v0.1.3.
