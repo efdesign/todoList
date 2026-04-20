@@ -58,7 +58,13 @@
     <section class="panel list">
       <div class="panel-head">
         <h2>{{ overviewTitle() }}</h2>
-        <span>{{ selectedDay() ? selectedTodos().length : overviewCount() }} items</span>
+        @if (selectedDay()) {
+          <span>{{ selectedTodos().length }} items</span>
+        } @else {
+          <button class="count-toggle" type="button" (click)="toggleCompletedVisibility()">
+            {{ visibleCount() }} items · {{ hideCompleted() ? 'Show completed' : 'Hide completed' }}
+          </button>
+        }
       </div>
 
       @if (selectedDay()) {

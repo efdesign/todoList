@@ -37,6 +37,7 @@ export class App {
   protected readonly days = signal<DaySummary[]>([]);
   protected readonly todos = signal<Todo[]>([]);
   protected readonly allTodos = signal<Todo[]>([]);
+  protected readonly hideCompleted = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly theme = signal<'dark' | 'light'>(this.loadTheme());
@@ -50,12 +51,16 @@ export class App {
   }
 
   protected readonly selectedTodos = computed(() =>
-    this.selectedDay() ? this.allTodos().filter((todo) => todo.day === this.selectedDay()) : this.allTodos()
+    this.selectedDay()
+      ? this.allTodos().filter((todo) => todo.day === this.selectedDay())
+      : this.allTodos().filter((todo) => (this.hideCompleted() ? !todo.done : true))
   );
 
   protected readonly groupedTodos = computed(() => {
     const grouped = new Map<string, Todo[]>();
-    for (const todo of this.allTodos()) {
+    const sourceTodos = this.hideCompleted() ? this.allTodos().filter((todo) => !todo.done) : this.allTodos();
+
+    for (const todo of sourceTodos) {
       const items = grouped.get(todo.day) ?? [];
       items.push(todo);
       grouped.set(todo.day, items);
@@ -79,6 +84,13 @@ export class App {
   );
 
   protected readonly overviewCount = computed(() => this.allTodos().length);
+  protected readonly visibleCount = computed(() =>
+    this.selectedDay()
+      ? this.selectedTodos().length
+      : this.hideCompleted()
+        ? this.allTodos().filter((todo) => !todo.done).length
+        : this.allTodos().length
+  );
 
   constructor() {
     effect(() => {
@@ -138,6 +150,10 @@ export class App {
       next: () => this.loadData(),
       error: () => this.error.set('Unable to delete todo.')
     });
+  }
+
+  protected toggleCompletedVisibility(): void {
+    this.hideCompleted.update((current) => !current);
   }
 
   protected today(): string {
