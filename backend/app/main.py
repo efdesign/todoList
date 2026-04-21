@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import sqlite3
 import os
+import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
@@ -15,6 +15,10 @@ from pydantic import BaseModel, Field
 BASE_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = Path(os.environ.get("TODO_DB_PATH", DATA_DIR / "todos.sqlite3"))
+DEFAULT_ORIGINS = {
+    "http://localhost:4200",
+    "http://127.0.0.1:4200",
+}
 
 
 class TodoCreate(BaseModel):
@@ -31,7 +35,7 @@ class TodoUpdate(BaseModel):
 
 
 def get_connection() -> sqlite3.Connection:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
@@ -67,6 +71,21 @@ def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
+def allowed_origins() -> list[str]:
+    origins = set(DEFAULT_ORIGINS)
+    frontend_origin = os.environ.get("TODO_FRONTEND_ORIGIN")
+    if frontend_origin:
+        origins.add(frontend_origin)
+
+    extra_origins = os.environ.get("TODO_ALLOWED_ORIGINS", "")
+    for origin in extra_origins.split(","):
+        origin = origin.strip()
+        if origin:
+            origins.add(origin)
+
+    return sorted(origins)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialize_database()
@@ -76,7 +95,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Daily Todo API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4200", "http://127.0.0.1:4200"],
+    allow_origins=allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

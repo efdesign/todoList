@@ -26,7 +26,7 @@
 - Step 10: Tighten the overview spacing, use a single darker separator between day groups, and add a toggle to hide completed todos in the all-tasks view.
 - Step 11: Make the all-tasks hide toggle match the other toolbar buttons, allow editing todos through the composer, and keep the last item in a group borderless.
 - Step 12: Make todo add/edit optimistic in local signals, keep the overview and day summaries computed from the cache, and roll back local state if the server update fails.
-- Step 13: Ensure launch.bat and launch.ps1 terminate stale backend/frontend listeners on ports 8000 and 4200 before relaunching, so date edits persist through the live API and refresh correctly in the UI.
+- Step 13: Ensure launch.bat and launch.ps1 terminate stale backend/frontend listeners before relaunching, so date edits persist through the live API and refresh correctly in the UI.
 - Step 14: Make clicking the tray icon open the app in the browser as the default action, matching the existing Open app menu item.
 - Step 15: Keep the days filter and task overview side by side on both desktop and mobile, while letting the add todo panel collapse and the date input stay compact.
 - Step 16: Narrow the days filter column, let the add todo panel stay meaningfully wider, and restore the horizontal separator under the composer so it joins the days divider in a T shape.
@@ -35,18 +35,19 @@
 - Step 19: Restore the v0.1.12 visual parity after the stylesheet split by fixing the mobile/grid layout and moving the missing shared control styles into the component stylesheets.
 - Step 20: Add Playwright setup notes and document how to run the end-to-end suite with and without the UI.
 - Step 21: Make the requirements agent verify older requirements before edits and create a test task whenever matching automated coverage is missing.
+- Step 22: Switch the launcher and test harness to uv and pnpm, move app requests behind a local proxy, and isolate each worktree with its own ports and runtime state so parallel launches do not conflict.
 
 ## Playwright
 
 ### Setup
-- From the `frontend` folder, install dependencies with `npm install`.
-- Install the browser binaries with `npx playwright install chromium`.
-- The Playwright config uses `frontend/tests/e2e/start-servers.mjs` to launch the backend and frontend against a disposable SQLite database.
+- From the `frontend` folder, install dependencies with `corepack pnpm install`.
+- Install the browser binaries with `corepack pnpm exec playwright install chromium`.
+- The Playwright config uses `frontend/tests/e2e/run.mjs` and `frontend/tests/e2e/start-servers.mjs` to launch the backend and frontend on worktree-specific ports against a disposable SQLite database.
 
 ### Run Without UI
-- From the `frontend` folder, run `npx playwright test`.
-- To limit the run to the configured browser project, run `npx playwright test --project=chromium`.
+- From the `frontend` folder, run `corepack pnpm test:e2e`.
+- To limit the run to the configured browser project, run `corepack pnpm exec playwright test --project=chromium`.
 
 ### Run With UI
-- From the `frontend` folder, run `npx playwright test --ui`.
-- To run a single browser project with the UI, use `npx playwright test --ui --project=chromium`.
+- From the `frontend` folder, run `corepack pnpm exec playwright test --ui`.
+- To run a single browser project with the UI, use `corepack pnpm exec playwright test --ui --project=chromium`.

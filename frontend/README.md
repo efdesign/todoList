@@ -7,10 +7,10 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 To start a local development server, run:
 
 ```bash
-ng serve
+corepack pnpm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Once the server is running, open your browser and navigate to the worktree-specific URL printed by the launcher. The application will automatically reload whenever you modify any of the source files.
 
 ## Code scaffolding
 
@@ -53,24 +53,24 @@ This project uses [Playwright](https://playwright.dev/) for browser testing.
 From the `frontend` folder, install dependencies and the Chromium browser binary:
 
 ```bash
-npm install
-npx playwright install chromium
+corepack pnpm install
+corepack pnpm exec playwright install chromium
 ```
 
-The Playwright config uses `tests/e2e/start-servers.mjs` to launch the backend and frontend against a disposable SQLite database, so the live `todos.sqlite3` file is not touched during test runs.
+The Playwright config uses `tests/e2e/run.mjs` and `tests/e2e/start-servers.mjs` to launch the backend and frontend on worktree-specific ports against a disposable SQLite database, so the live `todos.sqlite3` file is not touched during test runs.
 
 ### Run Without UI
 
 Run the suite headless with:
 
 ```bash
-npx playwright test
+corepack pnpm test:e2e
 ```
 
 To limit execution to the configured browser project, run:
 
 ```bash
-npx playwright test --project=chromium
+corepack pnpm exec playwright test --project=chromium
 ```
 
 ### Run With UI
@@ -78,13 +78,13 @@ npx playwright test --project=chromium
 Run the suite with the Playwright UI with:
 
 ```bash
-npx playwright test --ui
+corepack pnpm exec playwright test --ui
 ```
 
 To open the UI for the configured browser project only, run:
 
 ```bash
-npx playwright test --ui --project=chromium
+corepack pnpm exec playwright test --ui --project=chromium
 ```
 
 ## Additional Resources

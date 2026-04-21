@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 
 
 def main() -> int:
+    port = os.environ.get("TODO_BACKEND_PORT", "8000")
     command = [
         sys.executable,
         "-m",
@@ -13,7 +15,7 @@ def main() -> int:
         "--host",
         "127.0.0.1",
         "--port",
-        "8000",
+        port,
         "--reload",
     ]
     return subprocess.call(command)
