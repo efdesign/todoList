@@ -9,7 +9,20 @@ const root = path.resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 const frontendDir = path.join(root, 'frontend');
 const backendDir = path.join(root, 'backend');
 const dbPath = path.join(frontendDir, 'tests', 'e2e', `playwright-todos-${process.pid}.sqlite3`);
-const pythonExecutable = path.join(root, '.venv', 'Scripts', 'python.exe');
+
+const venvPython = path.join(root, '.venv', 'Scripts', 'python.exe');
+let pythonExecutable;
+try {
+    await access(venvPython, constants.F_OK);
+    pythonExecutable = venvPython;
+} catch {
+    process.stderr.write(
+        `[start-servers] WARNING: .venv not found at ${venvPython}.\n` +
+        `  Run: python -m venv .venv && .venv\\Scripts\\pip install -r backend\\requirements.txt\n` +
+        `  Falling back to "python" on PATH.\n`
+    );
+    pythonExecutable = 'python';
+}
 
 async function removeDatabase() {
     try {

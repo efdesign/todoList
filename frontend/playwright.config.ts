@@ -18,9 +18,6 @@ export default defineConfig({
         command: 'node tests/e2e/start-servers.mjs',
         url: 'http://127.0.0.1:4200',
         reuseExistingServer: false,
-        env: {
-            TODO_DB_PATH: 'd:/ProgettiD/todoList/frontend/tests/e2e/playwright-todos.sqlite3'
-        },
         timeout: 120000
     },
     projects: [
