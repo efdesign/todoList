@@ -17,7 +17,7 @@ type DaySummary = {
         <small class="current-day">{{ formatDay()(today()) }}</small>
       </div>
       @for (day of days(); track day.day) {
-        <button class="day" [class.active]="selectedDay() === day.day" (click)="selectDay.emit(day.day)">
+        <button class="day" [attr.data-testid]="'day-' + day.day" [class.active]="selectedDay() === day.day" (click)="selectDay.emit(day.day)">
           <span>{{ formatDay()(day.day) }}</span>
           <small>{{ day.completed }}/{{ day.total }}</small>
         </button>
