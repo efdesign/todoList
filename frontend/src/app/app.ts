@@ -33,10 +33,10 @@ export class App {
   private mutationSnapshot: Todo[] | null = null;
   private nextOptimisticId = -1;
 
-  protected readonly apiBaseUrl = 'http://127.0.0.1:8000/api';
+  protected readonly apiBaseUrl = '/api';
   protected readonly selectedDay = signal<string | null>(this.today());
   protected readonly title = signal('Daily todo');
-  protected readonly version = signal('v0.1.3');
+  protected readonly version = signal('v0.1.16');
   protected readonly draftDay = signal(this.formatSwissDay(this.today()));
   protected readonly draftTitle = signal('');
   protected readonly draftNotes = signal('');

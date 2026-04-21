@@ -1,6 +1,26 @@
 /// <reference types="node" />
 
 import { defineConfig, devices } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+function loadEnvLocal(dir: string): void {
+    try {
+        const content = readFileSync(resolve(dir, '../.env.local'), 'utf-8');
+        for (const line of content.split(/\r?\n/)) {
+            const eqIdx = line.indexOf('=');
+            if (eqIdx > 0) {
+                const key = line.slice(0, eqIdx).trim();
+                const val = line.slice(eqIdx + 1).trim();
+                if (key && !process.env[key]) process.env[key] = val;
+            }
+        }
+    } catch { /* no .env.local — use defaults */ }
+}
+
+loadEnvLocal(process.cwd());
+
+const frontendPort = process.env.FRONTEND_PORT ?? '4200';
 
 export default defineConfig({
     testDir: './tests/e2e',
@@ -10,17 +30,13 @@ export default defineConfig({
     workers: 1,
     reporter: 'list',
     use: {
-        baseURL: 'http://127.0.0.1:4200',
+        baseURL: `http://127.0.0.1:${frontendPort}`,
         trace: 'on-first-retry',
-
     },
     webServer: {
         command: 'node tests/e2e/start-servers.mjs',
-        url: 'http://127.0.0.1:4200',
+        url: `http://127.0.0.1:${frontendPort}`,
         reuseExistingServer: false,
-        env: {
-            TODO_DB_PATH: 'd:/ProgettiD/todoList/frontend/tests/e2e/playwright-todos.sqlite3'
-        },
         timeout: 120000
     },
     projects: [

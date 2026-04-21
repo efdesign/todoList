@@ -35,6 +35,7 @@
 - Step 19: Restore the v0.1.12 visual parity after the stylesheet split by fixing the mobile/grid layout and moving the missing shared control styles into the component stylesheets.
 - Step 20: Add Playwright setup notes and document how to run the end-to-end suite with and without the UI.
 - Step 21: Make the requirements agent verify older requirements before edits and create a test task whenever matching automated coverage is missing.
+- Step 22 (v0.1.16): Fix composer layout (overlapping Task/Date inputs via min-width:0), add data-testid to day buttons so all 9 E2E tests pass, correct agent/skill definitions for Angular stack, and add per-worktree port-isolation infrastructure (worktree-init.mjs, Angular proxy, BACKEND_PORT/FRONTEND_PORT env vars, .env.local support in start-servers.mjs and playwright.config.ts).
 
 ## Playwright
 
