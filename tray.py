@@ -169,10 +169,9 @@ def main() -> None:
 
     backend_url = f"http://127.0.0.1:{backend_port}"
     tooltip = (
-        f"Daily Todo\n"
-        f"Backend:   {backend_url}\n"
-        f"Frontend:  {app_url}\n"
-        f"Workspace: {ROOT}"
+        "Daily Todo\n"
+        f"Frontend: {app_url}\n"
+        f"Backend:  {backend_url}"
     )
 
     def open_app(_: pystray.Icon) -> None:
@@ -194,9 +193,8 @@ def main() -> None:
         menu=pystray.Menu(
             pystray.MenuItem("Open app", open_app, default=True),
             pystray.Menu.SEPARATOR,
-            pystray.MenuItem(f"Frontend: {app_url}", open_app),
-            pystray.MenuItem(f"Backend:  {backend_url}", open_backend),
-            pystray.MenuItem(f"Workspace: {ROOT}", None, enabled=False),
+            pystray.MenuItem("Open frontend", open_app),
+            pystray.MenuItem("Open backend", open_backend),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Exit", stop_app),
         ),
