@@ -12,9 +12,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 
+import os
+
 BASE_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = Path(os.environ.get("TODO_DB_PATH", DATA_DIR / "todos.sqlite3"))
+
+_frontend_port = os.environ.get("FRONTEND_PORT", "4200")
 
 
 class TodoCreate(BaseModel):
@@ -76,7 +80,10 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Daily Todo API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4200", "http://127.0.0.1:4200"],
+    allow_origins=[
+        f"http://localhost:{_frontend_port}",
+        f"http://127.0.0.1:{_frontend_port}",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

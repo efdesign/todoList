@@ -36,3 +36,10 @@ frontend/.vite/
 .vscode/*.log
 .DS_Store
 Thumbs.db
+
+# Worktree-local config (ports, per-machine paths)
+.env.local
+
+# Playwright test artifacts
+frontend/test-results/
+frontend/playwright-report/
