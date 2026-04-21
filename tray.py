@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -15,13 +18,74 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent
 FRONTEND_DIR = ROOT / "frontend"
 BACKEND_DIR = ROOT / "backend"
-APP_URL = "http://localhost:4200"
+INSTANCE_ID = hashlib.sha1(str(ROOT).encode("utf-8")).hexdigest()[:12]
+STATE_DIR = ROOT / ".todo-runtime" / INSTANCE_ID
+STATE_FILE = STATE_DIR / "instance.json"
 
 
-def npm_command() -> list[str]:
+def pnpm_command() -> list[str]:
+    return ["corepack", "pnpm"]
+
+
+def port_for(label: str, base: int, span: int) -> int:
+    digest = hashlib.sha1(f"{ROOT}:{label}".encode("utf-8")).digest()
+    return base + (int.from_bytes(digest[:4], "big") % span)
+
+
+def workspace_ports() -> tuple[int, int]:
+    return port_for("backend", 8000, 1000), port_for("frontend", 4200, 1000)
+
+
+def is_running(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+def kill_pid(pid: int) -> None:
+    if not is_running(pid):
+        return
+
     if os.name == "nt":
-        return ["cmd", "/c", "npm.cmd"]
-    return ["npm"]
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(pid)],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    else:
+        os.kill(pid, signal.SIGTERM)
+
+
+def load_instance_state() -> dict[str, object] | None:
+    if not STATE_FILE.exists():
+        return None
+    return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+
+
+def write_instance_state(data: dict[str, object]) -> None:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(data, indent=2, sort_keys=True), encoding="utf-8")
+
+
+def remove_instance_state() -> None:
+    if STATE_FILE.exists():
+        STATE_FILE.unlink()
+
+
+def cleanup_previous_instance() -> None:
+    state = load_instance_state()
+    if not state:
+        return
+
+    for key in ("tray_pid", "frontend_pid", "backend_pid"):
+        pid = state.get(key)
+        if isinstance(pid, int):
+            kill_pid(pid)
+
+    remove_instance_state()
 
 
 def create_icon() -> Image.Image:
@@ -32,11 +96,11 @@ def create_icon() -> Image.Image:
     return image
 
 
-def start_process(command: list[str], cwd: Path) -> subprocess.Popen[str]:
+def start_process(command: list[str], cwd: Path, env: dict[str, str]) -> subprocess.Popen[str]:
     creationflags = 0
     if os.name == "nt":
         creationflags = subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined]
-    return subprocess.Popen(command, cwd=cwd, creationflags=creationflags)
+    return subprocess.Popen(command, cwd=cwd, env={**os.environ, **env}, creationflags=creationflags)
 
 
 def terminate_process_tree(process: subprocess.Popen[str]) -> None:
@@ -55,15 +119,44 @@ def terminate_process_tree(process: subprocess.Popen[str]) -> None:
 
 
 def main() -> None:
-    backend = start_process([sys.executable, "run_backend.py"], BACKEND_DIR)
-    frontend = start_process(npm_command() + ["run", "start", "--", "--host", "127.0.0.1", "--port", "4200"], FRONTEND_DIR)
+    cleanup_previous_instance()
+    backend_port, frontend_port = workspace_ports()
+    app_url = f"http://127.0.0.1:{frontend_port}"
+    db_path = STATE_DIR / "todos.sqlite3"
+    env = {
+        "TODO_BACKEND_PORT": str(backend_port),
+        "TODO_DB_PATH": str(db_path),
+        "TODO_FRONTEND_ORIGIN": app_url,
+        "TODO_FRONTEND_PORT": str(frontend_port),
+        "TODO_FRONTEND_URL": app_url,
+    }
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+
+    backend = start_process([sys.executable, "run_backend.py"], BACKEND_DIR, env)
+    frontend = start_process(
+        pnpm_command() + ["run", "start", "--", "--host", "127.0.0.1", "--port", str(frontend_port)],
+        FRONTEND_DIR,
+        env,
+    )
+    write_instance_state(
+        {
+            "backend_pid": backend.pid,
+            "backend_port": backend_port,
+            "db_path": str(db_path),
+            "frontend_pid": frontend.pid,
+            "frontend_port": frontend_port,
+            "frontend_url": app_url,
+            "tray_pid": os.getpid(),
+        }
+    )
 
     def open_app(_: pystray.Icon) -> None:
-        webbrowser.open(APP_URL)
+        webbrowser.open(app_url)
 
     def stop_app(_: pystray.Icon) -> None:
         for process in (frontend, backend):
             terminate_process_tree(process)
+        remove_instance_state()
         icon.stop()
 
     icon = pystray.Icon(
@@ -84,7 +177,12 @@ def main() -> None:
             time.sleep(1)
 
     threading.Thread(target=monitor, daemon=True).start()
-    icon.run()
+    try:
+        icon.run()
+    finally:
+        for process in (frontend, backend):
+            terminate_process_tree(process)
+        remove_instance_state()
 
 
 if __name__ == "__main__":

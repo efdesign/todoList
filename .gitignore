@@ -1,24 +1,15 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyd
-*.so
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
 htmlcov/
 .venv/
-venv/
-ENV/
-env/
+backend/.venv/
 
-# Python build artifacts
-build/
-dist/
-*.egg-info/
-
-# FastAPI / local data
+# Python / app data
 backend/data/
 *.sqlite3
 *.db
@@ -29,8 +20,12 @@ frontend/node_modules/
 frontend/.angular/
 frontend/dist/
 frontend/.cache/
-frontend/coverage/
 frontend/.vite/
+frontend/coverage/
+
+# Worktree runtime
+.todo-runtime/
+frontend/tests/e2e/playwright-todos-*.sqlite3
 
 # Editor / OS
 .vscode/*.log

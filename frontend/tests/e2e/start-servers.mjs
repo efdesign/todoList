@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { access, readFile, unlink } from 'node:fs/promises';
@@ -8,9 +9,7 @@ import path from 'node:path';
 const root = path.resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 const frontendDir = path.join(root, 'frontend');
 const backendDir = path.join(root, 'backend');
-const dbPath = path.join(frontendDir, 'tests', 'e2e', `playwright-todos-${process.pid}.sqlite3`);
 
-// Load .env.local from repo root for per-worktree port assignment.
 async function loadEnvLocal() {
     try {
         const content = await readFile(path.join(root, '.env.local'), 'utf-8');
@@ -30,8 +29,18 @@ async function loadEnvLocal() {
 }
 
 const envLocal = await loadEnvLocal();
-const backendPort = envLocal.BACKEND_PORT ?? process.env.BACKEND_PORT ?? '8000';
-const frontendPort = envLocal.FRONTEND_PORT ?? process.env.FRONTEND_PORT ?? '4200';
+const worktreeKey = createHash('sha1').update(root).digest('hex').slice(0, 8);
+const backendPort = envLocal.TODO_BACKEND_PORT ?? envLocal.BACKEND_PORT ?? process.env.TODO_BACKEND_PORT ?? process.env.BACKEND_PORT ?? String(8000 + (parseInt(worktreeKey.slice(0, 4), 16) % 1000));
+const frontendPort = envLocal.TODO_FRONTEND_PORT ?? envLocal.FRONTEND_PORT ?? process.env.TODO_FRONTEND_PORT ?? process.env.FRONTEND_PORT ?? String(4200 + (parseInt(worktreeKey.slice(4, 8), 16) % 1000));
+const frontendUrl = envLocal.TODO_FRONTEND_URL ?? process.env.TODO_FRONTEND_URL ?? `http://127.0.0.1:${frontendPort}`;
+const dbPath = envLocal.TODO_DB_PATH ?? process.env.TODO_DB_PATH ?? path.join(frontendDir, 'tests', 'e2e', `playwright-todos-${worktreeKey}-${process.pid}.sqlite3`);
+const env = {
+    TODO_BACKEND_PORT: backendPort,
+    TODO_DB_PATH: dbPath,
+    TODO_FRONTEND_ORIGIN: frontendUrl,
+    TODO_FRONTEND_PORT: frontendPort,
+    TODO_FRONTEND_URL: frontendUrl
+};
 
 const venvPython = path.join(root, '.venv', 'Scripts', 'python.exe');
 let pythonExecutable;
@@ -80,16 +89,8 @@ function spawnProcess(command, args, cwd, env, shell = false) {
     return child;
 }
 
-const portEnv = { BACKEND_PORT: backendPort, FRONTEND_PORT: frontendPort };
-
-const backend = spawnProcess(pythonExecutable, ['run_backend.py'], backendDir, {
-    ...portEnv,
-    TODO_DB_PATH: dbPath
-});
-const frontend = spawnProcess('npm', ['run', 'start', '--', '--host', '127.0.0.1', '--port', frontendPort], frontendDir, {
-    ...portEnv,
-    TODO_DB_PATH: dbPath
-}, true);
+const backend = spawnProcess('uv', ['run', '--directory', backendDir, 'python', 'run_backend.py'], backendDir, env);
+const frontend = spawnProcess('corepack', ['pnpm', 'run', 'start', '--', '--host', '127.0.0.1', '--port', frontendPort], frontendDir, env);
 
 const shutdown = async () => {
     backend.kill();

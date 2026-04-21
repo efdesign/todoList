@@ -6,7 +6,7 @@ import sys
 
 
 def main() -> int:
-    port = os.environ.get("BACKEND_PORT", "8000")
+    port = os.environ.get("TODO_BACKEND_PORT", os.environ.get("BACKEND_PORT", "8000"))
     command = [
         sys.executable,
         "-m",
