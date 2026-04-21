@@ -36,7 +36,7 @@ export class App {
   protected readonly apiBaseUrl = '/api';
   protected readonly selectedDay = signal<string | null>(this.today());
   protected readonly title = signal('Daily todo');
-  protected readonly version = signal('v0.1.3');
+  protected readonly version = signal('v0.1.16');
   protected readonly draftDay = signal(this.formatSwissDay(this.today()));
   protected readonly draftTitle = signal('');
   protected readonly draftNotes = signal('');
