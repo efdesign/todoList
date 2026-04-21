@@ -35,18 +35,6 @@ def pnpm_command() -> list[str]:
     return ["corepack", "pnpm"]
 
 
-def uv_command() -> list[str]:
-    local_uv = ROOT / ".venv" / "Scripts" / "uv.exe"
-    if local_uv.exists():
-        return [str(local_uv)]
-
-    for candidate in ("uv.exe", "uv.cmd", "uv"):
-        resolved = which(candidate)
-        if resolved:
-            return [resolved]
-    return ["uv"]
-
-
 def port_for(label: str, base: int, span: int) -> int:
     digest = hashlib.sha1(f"{ROOT}:{label}".encode("utf-8")).digest()
     return base + (int.from_bytes(digest[:4], "big") % span)
@@ -161,7 +149,7 @@ def main() -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     seed_runtime_database(db_path)
 
-    backend = start_process(uv_command() + ["run", "--directory", str(BACKEND_DIR), "python", "run_backend.py"], BACKEND_DIR, env)
+    backend = start_process([sys.executable, "run_backend.py"], BACKEND_DIR, env)
     frontend = start_process(
         pnpm_command() + ["exec", "ng", "serve", "--proxy-config", "proxy.conf.cjs", "--host", "127.0.0.1", "--port", str(frontend_port)],
         FRONTEND_DIR,
