@@ -87,6 +87,44 @@ h1 {
   min-width: 128px;
 }
 
+.runtime-grid {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.runtime-item {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  max-width: min(100%, 240px);
+}
+
+.runtime-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.runtime-value {
+  font-size: 0.78rem;
+  color: var(--fg);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runtime-item.hidden {
+  display: none;
+}
+
 .theme-toggle {
   padding: 8px 12px;
   border: 1px solid var(--border);
