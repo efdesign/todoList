@@ -34,6 +34,7 @@
 - Step 18: Split the UI styling into component-scoped stylesheets so each panel owns the styles it needs, while keeping the root stylesheet limited to shell layout and theme variables.
 - Step 19: Restore the v0.1.12 visual parity after the stylesheet split by fixing the mobile/grid layout and moving the missing shared control styles into the component stylesheets.
 - Step 20: Add Playwright setup notes and document how to run the end-to-end suite with and without the UI.
+- Step 21: Make the requirements agent verify older requirements before edits and create a test task whenever matching automated coverage is missing.
 
 ## Playwright
 
