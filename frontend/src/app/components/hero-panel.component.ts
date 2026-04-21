@@ -21,10 +21,14 @@ import { Component, input, output } from '@angular/core';
       </div>
       <div class="hero-actions">
         <div class="runtime-grid" [class.hidden]="!frontendUrl() && !backendUrl()">
-          <span class="runtime-label">Frontend</span>
-          <a class="runtime-value" [href]="frontendUrl()" target="_blank" rel="noreferrer">{{ frontendUrl() }}</a>
-          <span class="runtime-label">Backend</span>
-          <a class="runtime-value" [href]="backendUrl()" target="_blank" rel="noreferrer">{{ backendUrl() }}</a>
+          <a class="runtime-item" [href]="frontendUrl()" target="_blank" rel="noreferrer" [class.hidden]="!frontendUrl()">
+            <span class="runtime-label">Frontend</span>
+            <span class="runtime-value">{{ frontendUrl() }}</span>
+          </a>
+          <a class="runtime-item" [href]="backendUrl()" target="_blank" rel="noreferrer" [class.hidden]="!backendUrl()">
+            <span class="runtime-label">Backend</span>
+            <span class="runtime-value">{{ backendUrl() }}</span>
+          </a>
         </div>
         <button class="theme-toggle" type="button" data-testid="theme-toggle" (click)="toggleTheme.emit()">
           {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
