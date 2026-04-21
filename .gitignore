@@ -11,12 +11,14 @@ backend/.venv/
 
 # Python / app data
 backend/data/
+backend/uv.lock
 *.sqlite3
 *.db
 
 # Node / Angular
 node_modules/
 frontend/node_modules/
+frontend/pnpm-lock.yaml
 frontend/.angular/
 frontend/dist/
 frontend/.cache/
