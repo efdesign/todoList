@@ -65,20 +65,19 @@ label,
 
 .composer-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(11ch, 14ch);
+  gap: 12px;
   align-items: end;
 }
 
 .date-field {
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
-  justify-self: end;
+  justify-self: stretch;
 }
 
 .date-field input {
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   min-width: 0;
 }
 
@@ -144,7 +143,7 @@ textarea {
 }
 
 .composer-row {
-  gap: 6px;
+  gap: 12px;
 }
 
 @media (max-width: 960px) {
@@ -158,6 +157,7 @@ textarea {
 
   .composer-row {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .date-field {

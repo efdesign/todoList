@@ -2,7 +2,7 @@
     <app-hero-panel [title]="title()" [version]="version()" [error]="error()" [theme]="theme()"
         (toggleTheme)="toggleTheme()"></app-hero-panel>
 
-    <section class="grid">
+    <section class="grid" data-testid="grid">
         <app-composer-panel [title]="composerTitle()" [selectedDayLabel]="selectedDayLabel()"
             [toggleLabel]="composerToggleLabel()" [(draftTitle)]="draftTitle" [(draftDay)]="draftDay"
             [(draftNotes)]="draftNotes" [submitLabel]="submitLabel()" [editing]="editingTodoId() !== null"

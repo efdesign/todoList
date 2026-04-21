@@ -17,7 +17,6 @@ small {
 .days {
   grid-column: 2;
   padding-left: 18px;
-  border-left: 1px solid color-mix(in srgb, var(--border-strong) 90%, var(--fg));
   display: grid;
   gap: 8px;
   align-content: start;
@@ -28,6 +27,13 @@ small {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 6px;
+  gap: 10px;
+}
+
+.current-day {
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
 }
 
 .day {

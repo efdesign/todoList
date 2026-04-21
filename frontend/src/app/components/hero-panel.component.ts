@@ -1,10 +1,10 @@
 import { Component, input, output } from '@angular/core';
 
 @Component({
-    selector: 'app-hero-panel',
-    standalone: true,
-    styleUrls: ['./hero-panel.component.css'],
-    template: `
+  selector: 'app-hero-panel',
+  standalone: true,
+  styleUrls: ['./hero-panel.component.css'],
+  template: `
     <section class="hero">
       <div>
         <p class="eyebrow">
@@ -18,11 +18,9 @@ import { Component, input, output } from '@angular/core';
           </span>
         </p>
         <h1>One day, one list.</h1>
-        <p class="lede">Track tasks by day, sync to SQLite, and keep the app ready for local development.</p>
       </div>
-
       <div class="hero-actions">
-        <button class="theme-toggle" type="button" (click)="toggleTheme.emit()">
+        <button class="theme-toggle" type="button" data-testid="theme-toggle" (click)="toggleTheme.emit()">
           {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
         </button>
       </div>
@@ -30,9 +28,9 @@ import { Component, input, output } from '@angular/core';
   `
 })
 export class HeroPanelComponent {
-    readonly title = input('');
-    readonly version = input('');
-    readonly error = input('');
-    readonly theme = input<'dark' | 'light'>('dark');
-    readonly toggleTheme = output<void>();
+  readonly title = input('');
+  readonly version = input('');
+  readonly error = input('');
+  readonly theme = input<'dark' | 'light'>('dark');
+  readonly toggleTheme = output<void>();
 }

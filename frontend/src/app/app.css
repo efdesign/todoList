@@ -45,7 +45,9 @@
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -69,10 +71,27 @@ main.shell {
 
 .grid {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(230px, 0.7fr);
+  grid-template-areas:
+    "composer composer"
+    "tasks days";
   gap: 0;
   align-items: stretch;
   margin-top: 4px;
+}
+
+.grid > app-composer-panel {
+  grid-area: composer;
+}
+
+.grid > app-tasks-panel {
+  grid-area: tasks;
+  border-right: 1px solid var(--border);
+}
+
+.grid > app-days-panel {
+  grid-area: days;
+  border-left: 0;
 }
 
 @media (min-width: 961px) {
@@ -83,15 +102,21 @@ main.shell {
 
 @media (max-width: 960px) {
   main.shell {
-    padding: 9px 8px 12px;
+    padding: 12px 14px 14px;
   }
 
   .grid {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "composer"
+      "tasks"
+      "days";
   }
 
   .grid > * {
     grid-column: 1 / -1;
+    border-right: 0;
+    min-width: 0;
   }
 
   .grid > app-days-panel {

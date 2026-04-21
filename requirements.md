@@ -33,3 +33,19 @@
 - Step 17: Rename the overview label to Tasks, and halve the shell padding on mobile while keeping the header copy compact.
 - Step 18: Split the UI styling into component-scoped stylesheets so each panel owns the styles it needs, while keeping the root stylesheet limited to shell layout and theme variables.
 - Step 19: Restore the v0.1.12 visual parity after the stylesheet split by fixing the mobile/grid layout and moving the missing shared control styles into the component stylesheets.
+- Step 20: Add Playwright setup notes and document how to run the end-to-end suite with and without the UI.
+
+## Playwright
+
+### Setup
+- From the `frontend` folder, install dependencies with `npm install`.
+- Install the browser binaries with `npx playwright install chromium`.
+- The Playwright config uses `frontend/tests/e2e/start-servers.mjs` to launch the backend and frontend against a disposable SQLite database.
+
+### Run Without UI
+- From the `frontend` folder, run `npx playwright test`.
+- To limit the run to the configured browser project, run `npx playwright test --project=chromium`.
+
+### Run With UI
+- From the `frontend` folder, run `npx playwright test --ui`.
+- To run a single browser project with the UI, use `npx playwright test --ui --project=chromium`.

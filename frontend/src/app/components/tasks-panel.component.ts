@@ -1,31 +1,31 @@
 import { Component, input, output } from '@angular/core';
 
 type Todo = {
-    id: number;
-    day: string;
-    title: string;
-    notes: string;
-    done: boolean;
-    created_at: string;
-    updated_at: string;
+  id: number;
+  day: string;
+  title: string;
+  notes: string;
+  done: boolean;
+  created_at: string;
+  updated_at: string;
 };
 
 type GroupedTodo = {
-    day: string;
-    items: Todo[];
-    doneCount: number;
+  day: string;
+  items: Todo[];
+  doneCount: number;
 };
 
 @Component({
-    selector: 'app-tasks-panel',
-    standalone: true,
-    styleUrls: ['./tasks-panel.component.css'],
-    template: `
+  selector: 'app-tasks-panel',
+  standalone: true,
+  styleUrls: ['./tasks-panel.component.css'],
+  template: `
     <section class="panel list">
       <div class="panel-head">
         <div class="panel-head-actions">
           @if (!selectedDay()) {
-            <button class="ghost collapse-toggle count-toggle" type="button" (click)="toggleCompleted.emit()">
+            <button class="ghost collapse-toggle count-toggle" type="button" data-testid="toggle-completed" (click)="toggleCompleted.emit()">
               {{ visibleCount() }} items · {{ showCompletedLabel() }}
             </button>
           }
@@ -41,19 +41,16 @@ type GroupedTodo = {
           <p class="empty">No todos for this day yet.</p>
         } @else {
           @for (todo of selectedTodos(); track todo.id) {
-            <article class="todo-card" [class.done]="todo.done">
-              <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggleTodo.emit(todo)" />
-              <button class="todo-body" type="button" (click)="editTodo.emit(todo)">
-                <div class="todo-title-row">
-                  <span class="todo-title">{{ todo.title }}</span>
-                  <span class="todo-date">{{ formatDay()(todo.day) }}</span>
-                </div>
+            <article class="todo-card" [class.done]="todo.done" [attr.data-testid]="'todo-' + todo.id">
+              <input class="todo-check" type="checkbox" [checked]="todo.done" [attr.data-testid]="'todo-toggle-' + todo.id" (change)="toggleTodo.emit(todo)" />
+              <button class="todo-body" type="button" [attr.data-testid]="'todo-edit-' + todo.id" (click)="editTodo.emit(todo)">
+                <span class="todo-title">{{ todo.title }}</span>
                 @if (todo.notes) {
                   <div class="todo-meta">{{ todo.notes }}</div>
                 }
               </button>
               <div class="todo-actions">
-                <button class="ghost remove" type="button" (click)="removeTodo.emit(todo)">Remove</button>
+                <button class="ghost remove" type="button" [attr.data-testid]="'todo-remove-' + todo.id" (click)="removeTodo.emit(todo)">Remove</button>
               </div>
             </article>
           }
@@ -69,19 +66,16 @@ type GroupedTodo = {
                 <span>{{ group.doneCount }}/{{ group.items.length }}</span>
               </div>
               @for (todo of group.items; track todo.id) {
-                <article class="todo-card" [class.done]="todo.done">
-                  <input class="todo-check" type="checkbox" [checked]="todo.done" (change)="toggleTodo.emit(todo)" />
-                  <button class="todo-body" type="button" (click)="editTodo.emit(todo)">
-                    <div class="todo-title-row">
-                      <span class="todo-title">{{ todo.title }}</span>
-                      <span class="todo-date">{{ formatDay()(todo.day) }}</span>
-                    </div>
+                <article class="todo-card" [class.done]="todo.done" [attr.data-testid]="'todo-' + todo.id">
+                  <input class="todo-check" type="checkbox" [checked]="todo.done" [attr.data-testid]="'todo-toggle-' + todo.id" (change)="toggleTodo.emit(todo)" />
+                  <button class="todo-body" type="button" [attr.data-testid]="'todo-edit-' + todo.id" (click)="editTodo.emit(todo)">
+                    <span class="todo-title">{{ todo.title }}</span>
                     @if (todo.notes) {
                       <div class="todo-meta">{{ todo.notes }}</div>
                     }
                   </button>
                   <div class="todo-actions">
-                    <button class="ghost remove" type="button" (click)="removeTodo.emit(todo)">Remove</button>
+                    <button class="ghost remove" type="button" [attr.data-testid]="'todo-remove-' + todo.id" (click)="removeTodo.emit(todo)">Remove</button>
                   </div>
                 </article>
               }
@@ -93,14 +87,14 @@ type GroupedTodo = {
   `
 })
 export class TasksPanelComponent {
-    readonly selectedDay = input<string | null>(null);
-    readonly selectedTodos = input<Todo[]>([]);
-    readonly groups = input<GroupedTodo[]>([]);
-    readonly visibleCount = input(0);
-    readonly showCompletedLabel = input('');
-    readonly formatDay = input<(day: string) => string>((day) => day);
-    readonly toggleCompleted = output<void>();
-    readonly toggleTodo = output<Todo>();
-    readonly editTodo = output<Todo>();
-    readonly removeTodo = output<Todo>();
+  readonly selectedDay = input<string | null>(null);
+  readonly selectedTodos = input<Todo[]>([]);
+  readonly groups = input<GroupedTodo[]>([]);
+  readonly visibleCount = input(0);
+  readonly showCompletedLabel = input('');
+  readonly formatDay = input<(day: string) => string>((day) => day);
+  readonly toggleCompleted = output<void>();
+  readonly toggleTodo = output<Todo>();
+  readonly editTodo = output<Todo>();
+  readonly removeTodo = output<Todo>();
 }

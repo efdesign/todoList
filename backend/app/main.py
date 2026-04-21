@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+import os
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BASE_DIR / "data"
-DB_PATH = DATA_DIR / "todos.sqlite3"
+DB_PATH = Path(os.environ.get("TODO_DB_PATH", DATA_DIR / "todos.sqlite3"))
 
 
 class TodoCreate(BaseModel):

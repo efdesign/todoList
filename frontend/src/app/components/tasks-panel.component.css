@@ -99,19 +99,13 @@ p {
 }
 
 .todo-check {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   margin: 0;
-  margin-top: 3px;
+  margin-top: 2px;
   accent-color: var(--accent);
-}
-
-.todo-title-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: baseline;
-  min-width: 0;
+  flex: 0 0 auto;
+  box-sizing: border-box;
 }
 
 .todo-title {
@@ -126,6 +120,12 @@ p {
 .todo-card.done .todo-title {
   text-decoration: line-through;
   color: var(--accent);
+}
+
+.todo-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
 }
 
 .todo-meta {
@@ -146,10 +146,6 @@ p {
 .todo-date {
   color: var(--muted);
   white-space: nowrap;
-}
-
-.todo-card.done .todo-date {
-  color: var(--accent);
 }
 
 .remove {
@@ -198,5 +194,21 @@ p {
 @media (max-width: 960px) {
   .panel {
     padding: 8px;
+  }
+
+  .list {
+    padding-left: 8px;
+    padding-right: 10px;
+    max-width: 100%;
+  }
+
+  .todo-card {
+    gap: 6px;
+  }
+
+  .todo-check {
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
   }
 }

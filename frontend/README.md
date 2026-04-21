@@ -46,13 +46,46 @@ ng test
 
 ## Running end-to-end tests
 
-For end-to-end (e2e) testing, run:
+This project uses [Playwright](https://playwright.dev/) for browser testing.
+
+### Setup
+
+From the `frontend` folder, install dependencies and the Chromium browser binary:
 
 ```bash
-ng e2e
+npm install
+npx playwright install chromium
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+The Playwright config uses `tests/e2e/start-servers.mjs` to launch the backend and frontend against a disposable SQLite database, so the live `todos.sqlite3` file is not touched during test runs.
+
+### Run Without UI
+
+Run the suite headless with:
+
+```bash
+npx playwright test
+```
+
+To limit execution to the configured browser project, run:
+
+```bash
+npx playwright test --project=chromium
+```
+
+### Run With UI
+
+Run the suite with the Playwright UI with:
+
+```bash
+npx playwright test --ui
+```
+
+To open the UI for the configured browser project only, run:
+
+```bash
+npx playwright test --ui --project=chromium
+```
 
 ## Additional Resources
 
