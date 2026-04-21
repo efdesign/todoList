@@ -20,6 +20,12 @@ import { Component, input, output } from '@angular/core';
         <h1>One day, one list.</h1>
       </div>
       <div class="hero-actions">
+        <div class="runtime-grid" [class.hidden]="!frontendUrl() && !backendUrl()">
+          <span class="runtime-label">Frontend</span>
+          <a class="runtime-value" [href]="frontendUrl()" target="_blank" rel="noreferrer">{{ frontendUrl() }}</a>
+          <span class="runtime-label">Backend</span>
+          <a class="runtime-value" [href]="backendUrl()" target="_blank" rel="noreferrer">{{ backendUrl() }}</a>
+        </div>
         <button class="theme-toggle" type="button" data-testid="theme-toggle" (click)="toggleTheme.emit()">
           {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
         </button>
@@ -31,6 +37,8 @@ export class HeroPanelComponent {
   readonly title = input('');
   readonly version = input('');
   readonly error = input('');
+  readonly backendUrl = input('');
+  readonly frontendUrl = input('');
   readonly theme = input<'dark' | 'light'>('dark');
   readonly toggleTheme = output<void>();
 }

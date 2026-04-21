@@ -21,6 +21,13 @@ type DaySummary = {
   completed: number;
 };
 
+type RuntimeInfo = {
+  backend_port: string;
+  backend_url: string;
+  frontend_port: string;
+  frontend_url: string;
+};
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -52,6 +59,9 @@ export class App {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly theme = signal<'dark' | 'light'>(this.loadTheme());
+  protected readonly runtimeInfo = signal<RuntimeInfo | null>(null);
+  protected readonly backendUrl = computed(() => this.runtimeInfo()?.backend_url ?? '');
+  protected readonly frontendUrl = computed(() => this.runtimeInfo()?.frontend_url ?? '');
 
   @HostBinding('class.light') get isLightTheme(): boolean {
     return this.theme() === 'light';
@@ -278,6 +288,11 @@ export class App {
 
   private loadData(): void {
     this.error.set('');
+
+    this.http.get<RuntimeInfo>(`${this.apiBaseUrl}/runtime`).subscribe({
+      next: (runtimeInfo) => this.runtimeInfo.set(runtimeInfo),
+      error: () => this.runtimeInfo.set(null)
+    });
 
     this.http.get<Todo[]>(`${this.apiBaseUrl}/todos`).subscribe({
       next: (todos) => {

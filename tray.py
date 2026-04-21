@@ -10,6 +10,7 @@ import threading
 import time
 import webbrowser
 from pathlib import Path
+from shutil import which
 
 import pystray
 from PIL import Image, ImageDraw
@@ -21,10 +22,29 @@ BACKEND_DIR = ROOT / "backend"
 INSTANCE_ID = hashlib.sha1(str(ROOT).encode("utf-8")).hexdigest()[:12]
 STATE_DIR = ROOT / ".todo-runtime" / INSTANCE_ID
 STATE_FILE = STATE_DIR / "instance.json"
+LEGACY_DB_PATH = BACKEND_DIR / "data" / "todos.sqlite3"
 
 
 def pnpm_command() -> list[str]:
+    for candidate in ("corepack.cmd", "corepack", "pnpm.cmd", "pnpm"):
+        resolved = which(candidate)
+        if resolved:
+            if resolved.lower().endswith("corepack.cmd") or resolved.lower().endswith("corepack.exe"):
+                return [resolved, "pnpm"]
+            return [resolved]
     return ["corepack", "pnpm"]
+
+
+def uv_command() -> list[str]:
+    local_uv = ROOT / ".venv" / "Scripts" / "uv.exe"
+    if local_uv.exists():
+        return [str(local_uv)]
+
+    for candidate in ("uv.exe", "uv.cmd", "uv"):
+        resolved = which(candidate)
+        if resolved:
+            return [resolved]
+    return ["uv"]
 
 
 def port_for(label: str, base: int, span: int) -> int:
@@ -88,6 +108,14 @@ def cleanup_previous_instance() -> None:
     remove_instance_state()
 
 
+def seed_runtime_database(db_path: Path) -> None:
+    if db_path.exists() or not LEGACY_DB_PATH.exists():
+        return
+
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    db_path.write_bytes(LEGACY_DB_PATH.read_bytes())
+
+
 def create_icon() -> Image.Image:
     image = Image.new("RGB", (64, 64), "#111111")
     draw = ImageDraw.Draw(image)
@@ -131,10 +159,11 @@ def main() -> None:
         "TODO_FRONTEND_URL": app_url,
     }
     STATE_DIR.mkdir(parents=True, exist_ok=True)
+    seed_runtime_database(db_path)
 
-    backend = start_process([sys.executable, "run_backend.py"], BACKEND_DIR, env)
+    backend = start_process(uv_command() + ["run", "--directory", str(BACKEND_DIR), "python", "run_backend.py"], BACKEND_DIR, env)
     frontend = start_process(
-        pnpm_command() + ["run", "start", "--", "--host", "127.0.0.1", "--port", str(frontend_port)],
+        pnpm_command() + ["exec", "ng", "serve", "--proxy-config", "proxy.conf.cjs", "--host", "127.0.0.1", "--port", str(frontend_port)],
         FRONTEND_DIR,
         env,
     )

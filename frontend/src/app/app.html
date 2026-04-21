@@ -1,5 +1,5 @@
 <main class="shell">
-    <app-hero-panel [title]="title()" [version]="version()" [error]="error()" [theme]="theme()"
+    <app-hero-panel [title]="title()" [version]="version()" [error]="error()" [backendUrl]="backendUrl()" [frontendUrl]="frontendUrl()" [theme]="theme()"
         (toggleTheme)="toggleTheme()"></app-hero-panel>
 
     <section class="grid" data-testid="grid">
@@ -18,3 +18,5 @@
             (selectDay)="selectDay($event)"></app-days-panel>
     </section>
 </main>
+
+

@@ -19,6 +19,11 @@ DEFAULT_ORIGINS = {
     "http://127.0.0.1:4200",
 }
 
+_BACKEND_PORT = os.environ.get("TODO_BACKEND_PORT", os.environ.get("BACKEND_PORT", "8000"))
+_FRONTEND_PORT = os.environ.get("TODO_FRONTEND_PORT", os.environ.get("FRONTEND_PORT", "4200"))
+_FRONTEND_URL = os.environ.get("TODO_FRONTEND_URL", f"http://127.0.0.1:{_FRONTEND_PORT}")
+_BACKEND_URL = f"http://127.0.0.1:{_BACKEND_PORT}"
+
 
 class TodoCreate(BaseModel):
     day: date
@@ -104,6 +109,16 @@ app.add_middleware(
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/runtime")
+def runtime() -> dict[str, str]:
+    return {
+        "backend_port": _BACKEND_PORT,
+        "backend_url": _BACKEND_URL,
+        "frontend_port": _FRONTEND_PORT,
+        "frontend_url": _FRONTEND_URL,
+    }
 
 
 @app.get("/api/days")

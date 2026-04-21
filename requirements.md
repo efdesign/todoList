@@ -37,6 +37,7 @@
 - Step 21: Make the requirements agent verify older requirements before edits and create a test task whenever matching automated coverage is missing.
 - Step 22 (v0.1.16): Fix composer layout (overlapping Task/Date inputs via min-width:0), add data-testid to day buttons so all 9 E2E tests pass, correct agent/skill definitions for Angular stack, and add per-worktree port-isolation infrastructure (worktree-init.mjs, Angular proxy, BACKEND_PORT/FRONTEND_PORT env vars, .env.local support in start-servers.mjs and playwright.config.ts).
 - Step 22: Switch the launcher and test harness to uv and pnpm, move app requests behind a local proxy, and isolate each worktree with its own ports and runtime state so parallel launches do not conflict.
+- Step 23: Make launch.bat and launch.ps1 fall back to the bundled .venv Python when uv is not installed, while still bootstrapping backend and frontend dependencies on startup.
 
 ## Playwright
 
@@ -52,3 +53,48 @@
 ### Run With UI
 - From the `frontend` folder, run `corepack pnpm exec playwright test --ui`.
 - To run a single browser project with the UI, use `corepack pnpm exec playwright test --ui --project=chromium`.
+
+- Step 24: Install uv into the bundled .venv so the launcher can use a local copy for multi-worktree startup instead of depending on PATH.
+
+
+- Step 25: Use uv --active with the bundled .venv so launcher bootstrap respects the currently active worktree environment and does not emit environment-path warnings.
+
+
+- Step 26: Stop launch-time uv sync from mutating the active .venv on Windows; use uv run --active --no-sync so worktree startup reads the installed environment instead of rewriting locked packages.
+
+
+- Step 27: Resolve the tray launcher's frontend command on Windows so corepack/pnpm is located via an executable path instead of assuming the shell can invoke the pair directly.
+
+
+- Step 28: Align the frontend packageManager pin with the installed pnpm version so Corepack no longer downloads a missing 10.8.3 tarball during launcher startup.
+
+
+- Step 29: Make the tray launcher call 
+g serve directly through pnpm exec so Angular receives proxy-config, host, and port flags without the script argument-shuffling that caused a startup parse error.
+
+
+- Step 30: Expose backend/frontend runtime URLs in the hero panel via a new runtime endpoint, so the UI can confirm the current worktree ports alongside the tray-managed processes.
+
+
+
+- Step 31: Move runtime URL fallbacks into the Angular component so the hero panel can safely display worktree-specific frontend and backend URLs without referencing window in the template.
+
+
+- Step 32: Always bootstrap the backend dependencies into the bundled .venv before tray startup so uvicorn and the FastAPI runtime are present even when uv is used without sync.
+
+
+- Step 33: Run the backend through uv's project environment instead of the active bundled .venv when the active environment is missing backend packages, so launcher startup does not fail on uvicorn imports.
+
+
+- Step 34: Seed each worktree runtime database from the legacy shared SQLite file on first launch so existing todos can be cloned into the isolated runtime DB automatically.
+
+
+
+- Step 35: Make launch.bat and launch.ps1 accept --prod to skip database cloning; default startup now clones the legacy SQLite db into the worktree runtime db before launching the tray app.
+
+
+- Step 36: Seed the tray runtime database from the legacy shared SQLite file only when it does not already exist, so default launches can start from cloned data while prod launches keep the existing worktree runtime state.
+
+
+- Step 37: Launch the backend from the tray through uv's backend project environment instead of the tray interpreter, so the backend can start even if the active bundled .venv is missing backend packages.
+
