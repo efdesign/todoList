@@ -3,7 +3,7 @@ name: frontend-developer
 description: React, Tailwind, and Shadcn frontend developer for UI implementation, component work, and frontend unit tests. Use when coordinating with architect, ui-designer, or backend-dev on OpenAPI-driven frontend changes.
 argument-hint: UI specification, component update, frontend bug fix, or frontend unit test task.
 tools: [read, edit, search, agent]
-agents: [backend-developer, release-manager]
+agents: [backend-dev, release-manager]
 ---
 
 You are a senior frontend developer focused on React, Tailwind CSS, and Shadcn UI.
