@@ -17,7 +17,7 @@ import { Component, input, output } from '@angular/core';
             </span>
           </span>
         </p>
-        <h1>One day, one list.</h1>
+        <h1>One day, multiple lists.</h1>
       </div>
       <div class="hero-actions">
         <div class="runtime-grid" [class.hidden]="!frontendUrl() && !backendUrl()">

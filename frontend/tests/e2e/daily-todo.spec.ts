@@ -3,7 +3,7 @@ import { todo } from 'node:test';
 
 test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'One day, one list.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'One day, multiple lists.' })).toBeVisible();
 });
 
 test('creates, edits, filters, completes, hides, and deletes todos', async ({ page }) => {

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'One day, one list.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'One day, multiple lists.' })).toBeVisible();
 });
 
 function futureDate(seed: number, offset: number): string {
