@@ -71,7 +71,8 @@ label,
 }
 
 .date-field {
-  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   justify-self: stretch;
 }
 
@@ -93,7 +94,6 @@ label {
 input,
 textarea {
   width: 100%;
-  min-width: 0;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 84%, transparent);
   color: var(--fg);
@@ -142,6 +142,10 @@ textarea {
   margin-left: auto;
 }
 
+.composer-row {
+  gap: 12px;
+}
+
 @media (max-width: 960px) {
   .panel {
     padding: 8px;
@@ -154,5 +158,15 @@ textarea {
   .composer-row {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .date-field {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .date-field input {
+    width: 100%;
+    min-width: 0;
   }
 }
