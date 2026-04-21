@@ -167,8 +167,19 @@ def main() -> None:
         }
     )
 
+    backend_url = f"http://127.0.0.1:{backend_port}"
+    tooltip = (
+        f"Daily Todo\n"
+        f"Backend:   {backend_url}\n"
+        f"Frontend:  {app_url}\n"
+        f"Workspace: {ROOT}"
+    )
+
     def open_app(_: pystray.Icon) -> None:
         webbrowser.open(app_url)
+
+    def open_backend(_: pystray.Icon) -> None:
+        webbrowser.open(backend_url)
 
     def stop_app(_: pystray.Icon) -> None:
         for process in (frontend, backend):
@@ -179,9 +190,14 @@ def main() -> None:
     icon = pystray.Icon(
         "daily-todo",
         create_icon(),
-        "Daily Todo",
+        tooltip,
         menu=pystray.Menu(
             pystray.MenuItem("Open app", open_app, default=True),
+            pystray.Menu.SEPARATOR,
+            pystray.MenuItem(f"Frontend: {app_url}", open_app),
+            pystray.MenuItem(f"Backend:  {backend_url}", open_backend),
+            pystray.MenuItem(f"Workspace: {ROOT}", None, enabled=False),
+            pystray.Menu.SEPARATOR,
             pystray.MenuItem("Exit", stop_app),
         ),
     )
