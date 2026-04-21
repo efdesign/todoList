@@ -93,6 +93,7 @@ label {
 
 input,
 textarea {
+  box-sizing: border-box;
   width: 100%;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 84%, transparent);
