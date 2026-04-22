@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/b0e5b299-1f19-4bd0-8595-f12f13418641
+
 # Daily Todo App
 
 A compact daily task manager with:
