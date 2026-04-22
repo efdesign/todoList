@@ -98,3 +98,9 @@ g serve directly through pnpm exec so Angular receives proxy-config, host, and p
 
 - Step 37: Launch the backend from the tray through uv's backend project environment instead of the tray interpreter, so the backend can start even if the active bundled .venv is missing backend packages.
 
+- Step 38: Add a dedicated Playwright video scenario with 1-second delays that demonstrates adding two todos on different dates, filtering by date, clearing the filter, and removing one todo.
+
+- Step 39: Add a high-quality Playwright demo recording flow and export-ready video artifact (webm, with mp4 conversion when available).
+
+- Step 40: Add a root README with a short app overview and Windows run instructions, and add a placeholder file in demo/ for the demo mp4 location.
+
